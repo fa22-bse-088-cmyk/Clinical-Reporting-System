@@ -1,0 +1,21 @@
+.reception-profile-page {
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.profile-card {
+    background: white;
+    padding: 3rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+}
+
+.profile-details {
+    margin-top: 2rem;
+    text-align: left;
+    line-height: 2;
+}

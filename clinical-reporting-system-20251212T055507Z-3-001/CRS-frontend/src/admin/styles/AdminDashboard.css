@@ -1,0 +1,25 @@
+.admin-dashboard {
+    padding: 2rem;
+}
+
+.activity-list {
+    list-style: none;
+    margin-top: 1rem;
+}
+
+.activity-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-item .time {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    min-width: 80px;
+}

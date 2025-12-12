@@ -1,0 +1,15 @@
+.prescription-form {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.prescription-form textarea {
+    resize: vertical;
+}
+
+.prescription-form .btn-lg {
+    width: 100%;
+    margin-top: 1rem;
+}

@@ -1,0 +1,92 @@
+/* Shared auth form styles aligned to LandingPage theme */
+.auth-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.auth-card {
+  background: #ffffff;
+  padding: 2.5rem 2rem;
+  border-radius: 18px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+  border: 1px solid #e5e7eb;
+  color: #0f172a;
+}
+
+.auth-card h2 {
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.auth-card .auth-subtitle {
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.auth-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--primary-color);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 10px 30px rgba(59, 130, 246, 0.25);
+}
+
+.auth-card input,
+.auth-card select {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.auth-card input::placeholder,
+.auth-card select option {
+  color: #94a3b8;
+}
+
+.auth-card input:focus,
+.auth-card select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  outline: none;
+  background: #fff;
+}
+
+.auth-card button {
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(59, 130, 246, 0.25);
+  background: var(--primary-color);
+  border: none;
+  color: #fff;
+}
+
+.auth-card button:hover {
+  box-shadow: 0 14px 36px rgba(59, 130, 246, 0.35);
+  transform: translateY(-1px);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.auth-card .alert {
+  border-radius: 12px;
+}
+

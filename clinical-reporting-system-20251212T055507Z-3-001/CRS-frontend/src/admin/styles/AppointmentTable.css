@@ -1,0 +1,10 @@
+.appointment-table-wrapper {
+    background: white;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.filters input {
+    max-width: 300px;
+}

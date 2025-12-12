@@ -1,0 +1,10 @@
+.lab-page .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.link-blue {
+    color: var(--primary-color);
+    text-decoration: underline;
+    font-size: 0.875rem;
+}

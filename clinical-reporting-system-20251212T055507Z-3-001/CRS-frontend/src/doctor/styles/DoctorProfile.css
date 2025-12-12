@@ -1,0 +1,34 @@
+.doctor-profile-page {
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.profile-card {
+    background: white;
+    padding: 3rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+}
+
+.profile-details {
+    margin-top: 2rem;
+    text-align: left;
+}
+
+.profile-details .group {
+    margin-bottom: 1.5rem;
+}
+
+.profile-details label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.profile-details p {
+    font-size: 1.25rem;
+    font-weight: 500;
+}

@@ -1,0 +1,15 @@
+.patient-profile-page {
+    padding: 2rem;
+}
+
+.profile-wrapper {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}

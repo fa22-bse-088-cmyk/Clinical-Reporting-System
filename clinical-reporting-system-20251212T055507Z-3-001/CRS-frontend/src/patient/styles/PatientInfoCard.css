@@ -1,0 +1,41 @@
+.patient-profile-card {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    background: var(--primary-color);
+    color: white;
+    font-size: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+}
+
+.profile-info h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.profile-info .email {
+    color: var(--text-secondary);
+    margin: 0.25rem 0 1rem;
+}
+
+.profile-info .meta {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    font-weight: 500;
+    color: var(--text-primary);
+}

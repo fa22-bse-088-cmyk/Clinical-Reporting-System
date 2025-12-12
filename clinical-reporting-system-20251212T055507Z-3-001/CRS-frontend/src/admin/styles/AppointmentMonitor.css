@@ -1,0 +1,29 @@
+.appointment-monitor-page {
+    padding: 2rem;
+}
+
+.status-legend {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.dot.confirmed {
+    background-color: var(--success-color);
+}
+
+.dot.pending {
+    background-color: var(--warning-color);
+}

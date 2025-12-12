@@ -1,0 +1,9 @@
+.appointment-list-page {
+    padding: 2rem;
+}
+
+.filters {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}

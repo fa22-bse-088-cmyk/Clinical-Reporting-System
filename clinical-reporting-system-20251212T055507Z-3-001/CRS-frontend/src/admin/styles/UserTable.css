@@ -1,0 +1,72 @@
+.user-table-container {
+    overflow-x: auto;
+    background: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.user-table th,
+.user-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.user-table th {
+    background-color: #f8fafc;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.role-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    text-transform: capitalize;
+}
+
+.role-doctor {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.role-receptionist {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.role-lab_staff {
+    background: #f3e8ff;
+    color: #9333ea;
+}
+
+.btn-icon {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    margin-right: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.btn-icon.edit {
+    color: var(--primary-color);
+}
+
+.btn-icon.edit:hover {
+    background: #eff6ff;
+}
+
+.btn-icon.delete {
+    color: var(--error-color);
+}
+
+.btn-icon.delete:hover {
+    background: #fef2f2;
+}

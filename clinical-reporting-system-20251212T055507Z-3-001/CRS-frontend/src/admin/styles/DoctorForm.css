@@ -1,0 +1,4 @@
+/* Inherit most styles from globals or modal, specific tweaks here */
+.form-group input[type="number"] {
+    max-width: 100px;
+}
