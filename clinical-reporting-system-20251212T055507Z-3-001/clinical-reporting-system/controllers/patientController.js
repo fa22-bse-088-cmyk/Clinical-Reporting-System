@@ -58,3 +58,26 @@ exports.registerPatient = async (req, res, next) => {
     });
   } catch (err) { next(err); }
 };
+
+exports.update = async (req, res, next) => {
+  try {
+    const { name, contact, ...patientData } = req.body;
+
+    // Update Patient Profile
+    let p = await Patient.findByIdAndUpdate(req.params.id, patientData, { new: true });
+    if (!p) return res.status(404).json({ message: 'Patient not found' });
+
+    // Update User Details if provided
+    if (name || contact) {
+      const User = require('../models/User');
+      const updateData = {};
+      if (name) updateData.name = name;
+      if (contact) updateData.contact = contact;
+      await User.findByIdAndUpdate(p.userId, updateData);
+    }
+
+    // Return updated data with populated user info
+    p = await Patient.findById(p._id).populate('userId', 'name email contact');
+    res.json(p);
+  } catch (err) { next(err); }
+};

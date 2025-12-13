@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { fetchMedicalHistory } from '../../services/patientApi';
 import { fetchPatients } from '../../services/doctorApi';
+import '../../patient/styles/PatientHistory.css';
 
 const PatientHistory = () => {
     const { user } = useAuth();
@@ -32,59 +33,67 @@ const PatientHistory = () => {
     if (!profile) return <div className="p-6">Profile not found.</div>;
 
     return (
-        <div className="p-6">
-            <h1 className="text-2xl font-bold mb-6">Medical History</h1>
-
-            <div className="bg-white p-6 rounded shadow mb-6">
-                <div className="flex items-center gap-4 mb-6">
-                    <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 text-2xl font-bold">
-                        {user.name.charAt(0)}
-                    </div>
-                    <div>
-                        <h2 className="text-xl font-bold">{user.name}</h2>
-                        <p className="text-gray-500">{user.email}</p>
+        <div className="history-container">
+            <div className="history-wrapper">
+                {/* Header Card */}
+                <div className="card header-card">
+                    <div className="header-profile">
+                        <div className="avatar-circle">
+                            {user.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="user-info">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <h2 className="user-name">{user.name}</h2>
+                                <span className="status-badge">Active Patient</span>
+                            </div>
+                            <p className="user-email">{user.email}</p>
+                        </div>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <h3 className="font-bold text-gray-700 mb-2">Personal Details</h3>
-                        <div className="space-y-2 text-sm">
-                            <p className="flex justify-between border-b pb-1">
-                                <span className="text-gray-500">Date of Birth</span>
-                                <span>{profile.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString() : 'N/A'}</span>
-                            </p>
-                            <p className="flex justify-between border-b pb-1">
-                                <span className="text-gray-500">Gender</span>
-                                <span className="capitalize">{profile.gender || 'N/A'}</span>
-                            </p>
-                            <p className="flex justify-between border-b pb-1">
-                                <span className="text-gray-500">Blood Group</span>
-                                <span>{profile.bloodGroup || 'N/A'}</span>
-                            </p>
-                            <p className="flex justify-between border-b pb-1">
-                                <span className="text-gray-500">Contact</span>
-                                <span>{user.contact || 'N/A'}</span>
-                            </p>
+                <div className="history-grid">
+                    {/* Personal Details Card */}
+                    <div className="card">
+                        <h3 className="section-title">Personal Details</h3>
+                        <div className="details-list">
+                            <div className="detail-item">
+                                <span className="label">Date of Birth</span>
+                                <span className="value">{profile.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString() : 'N/A'}</span>
+                            </div>
+                            <div className="detail-item">
+                                <span className="label">Gender</span>
+                                <span className="value" style={{ textTransform: 'capitalize' }}>{profile.gender || 'N/A'}</span>
+                            </div>
+                            <div className="detail-item">
+                                <span className="label">Blood Group</span>
+                                <span className="value">{profile.bloodGroup || 'N/A'}</span>
+                            </div>
+                            <div className="detail-item">
+                                <span className="label">Contact</span>
+                                <span className="value">{user.contact || 'N/A'}</span>
+                            </div>
                         </div>
                     </div>
 
-                    <div>
-                        <h3 className="font-bold text-gray-700 mb-2">Medical Profile</h3>
-                        <div className="bg-gray-50 p-4 rounded h-full">
-                            <h4 className="text-xs font-bold text-gray-500 uppercase mb-2">Known Conditions / History</h4>
-                            <p className="text-gray-800 whitespace-pre-line">
+                    {/* Medical Profile Card */}
+                    <div className="card">
+                        <h3 className="section-title">Medical Profile</h3>
+                        <div className="medical-box">
+                            <h4 className="medical-label">Known Conditions / History</h4>
+                            <p className="medical-text">
                                 {profile.medicalHistory || "No significant medical history recorded."}
                             </p>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Placeholder for timeline or past visits if we had that data structure */}
-            <div className="bg-white p-6 rounded shadow">
-                <h3 className="font-bold text-lg mb-4">Visit History</h3>
-                <p className="text-gray-500 italic">No past visits recorded.</p>
+                {/* Visit History Card */}
+                <div className="card">
+                    <h3 className="section-title">Visit History</h3>
+                    <div className="empty-state">
+                        No past visits recorded.
+                    </div>
+                </div>
             </div>
         </div>
     );

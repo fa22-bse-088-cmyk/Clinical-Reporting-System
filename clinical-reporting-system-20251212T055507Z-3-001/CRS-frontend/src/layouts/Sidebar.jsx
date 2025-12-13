@@ -13,6 +13,7 @@ const Sidebar = () => {
                     { to: '/admin', label: 'Dashboard' },
                     { to: '/admin/users', label: 'Manage Users' },
                     { to: '/admin/reports', label: 'System Reports' },
+                    { to: '/admin/settings', label: 'Settings' },
                 ];
             case 'doctor':
                 return [
@@ -42,6 +43,7 @@ const Sidebar = () => {
                     { to: '/patient/appointments', label: 'My Appointments' },
                     { to: '/patient/history', label: 'Medical History' },
                     { to: '/patient/reports', label: 'Lab Reports' },
+                    { to: '/patient/settings', label: 'Settings' },
                 ];
             default:
                 return [];

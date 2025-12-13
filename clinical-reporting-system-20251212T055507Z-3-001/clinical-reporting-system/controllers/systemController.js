@@ -1,9 +1,12 @@
 const User = require('../models/User');
+const Report = require('../models/Report');
 
 exports.getDashboardStats = async (req, res, next) => {
     try {
         const totalUsers = await User.countDocuments({});
         const activeDoctors = await User.countDocuments({ role: 'doctor' });
+        const totalPatients = await User.countDocuments({ role: 'patient' });
+        const totalReports = await Report.countDocuments({});
 
         // Aggregate users by role
         const usersByRole = await User.aggregate([
@@ -19,6 +22,8 @@ exports.getDashboardStats = async (req, res, next) => {
         res.json({
             totalUsers,
             activeDoctors,
+            totalPatients,
+            totalReports,
             roleStats
         });
     } catch (err) {

@@ -24,8 +24,10 @@ import PatientDashboard from './pages/dashboard/PatientDashboard';
 import PatientAppointments from './pages/patient/PatientAppointments';
 import PatientHistory from './pages/patient/PatientHistory';
 import PatientLabReports from './pages/patient/PatientLabReports';
+import PatientSettings from './pages/patient/PatientSettings';
 import ManageUsers from './admin/pages/ManageUsers';
 import SystemReports from './admin/pages/SystemReports';
+import AdminSettings from './admin/pages/AdminSettings';
 import PatientRegister from './receptionist/pages/PatientRegister';
 import AppointmentBooking from './receptionist/pages/AppointmentBooking';
 import LabRequestManager from './receptionist/pages/LabRequestManager';
@@ -76,6 +78,7 @@ function App() {
                   <Route index element={<AdminDashboard />} />
                   <Route path="users" element={<ManageUsers />} />
                   <Route path="reports" element={<SystemReports />} />
+                  <Route path="settings" element={<AdminSettings />} />
                 </Routes>
               </MainLayout>
             </RoleRoute>
@@ -107,6 +110,7 @@ function App() {
               <MainLayout>
                 <Routes>
                   <Route index element={<ReceptionistDashboard />} />
+                  <Route path="dashboard" element={<ReceptionistDashboard />} />
                   <Route path="register" element={<PatientRegister />} />
                   <Route path="book" element={<AppointmentBooking />} />
                   <Route path="lab-requests" element={<LabRequestManager />} />
@@ -146,6 +150,7 @@ function App() {
                   <Route path="appointments" element={<PatientAppointments />} />
                   <Route path="history" element={<PatientHistory />} />
                   <Route path="reports" element={<PatientLabReports />} />
+                  <Route path="settings" element={<PatientSettings />} />
                   <Route index element={<Navigate to="dashboard" replace />} />
                 </Routes>
               </MainLayout>

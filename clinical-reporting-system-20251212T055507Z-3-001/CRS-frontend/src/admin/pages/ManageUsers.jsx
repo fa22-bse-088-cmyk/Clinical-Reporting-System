@@ -32,8 +32,8 @@ const ManageUsers = () => {
 
     const handleUpdateUser = async (updatedData) => {
         try {
-            const updated = await updateUser(editingUser._id || editingUser.id, updatedData);
-            setUsers(users.map(u => (u._id === updated._id ? updated : u)));
+            await updateUser(editingUser._id || editingUser.id, updatedData);
+            await loadUsers(); // Refresh from DB to ensure real-time sync
             alert('User updated successfully');
             setEditingUser(null);
             setShowAddModal(false);
@@ -44,9 +44,9 @@ const ManageUsers = () => {
     };
 
     const handleDeleteUser = async (id) => {
-        if (window.confirm("Are you sure?")) {
+        if (window.confirm("Are you sure? This action will permanently delete user from database.")) {
             await deleteUser(id);
-            setUsers(users.filter(u => (u._id || u.id) !== id));
+            await loadUsers(); // Refresh from DB to ensure real-time sync
         }
     };
 
@@ -69,7 +69,7 @@ const ManageUsers = () => {
     return (
         <div className="manage-users-page">
             <div className="header-actions">
-                <h1>Manage Staff</h1>
+                <h1>Manage Users</h1>
                 <div style={{ display: 'flex', gap: '10px' }}>
                     <input
                         type="text"
@@ -80,7 +80,7 @@ const ManageUsers = () => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                     <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>
-                        + Add New Staff
+                        + Add New User
                     </button>
                 </div>
             </div>

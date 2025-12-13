@@ -1,7 +1,7 @@
 import React from 'react';
 import '../styles/UserTable.css';
 
-const UserTable = ({ users, onDelete, onEdit }) => {
+const UserTable = ({ users, onDelete, onEdit, showActions = true }) => {
     return (
         <div className="user-table-container">
             <table className="user-table">
@@ -10,7 +10,7 @@ const UserTable = ({ users, onDelete, onEdit }) => {
                         <th>Name</th>
                         <th>Email</th>
                         <th>Role</th>
-                        <th>Actions</th>
+                        {showActions && <th>Actions</th>}
                     </tr>
                 </thead>
                 <tbody>
@@ -23,20 +23,22 @@ const UserTable = ({ users, onDelete, onEdit }) => {
                                     {user.role}
                                 </span>
                             </td>
-                            <td>
-                                <button
-                                    className="btn-icon edit"
-                                    onClick={() => onEdit(user)}
-                                >
-                                    Edit
-                                </button>
-                                <button
-                                    className="btn-icon delete"
-                                    onClick={() => onDelete(user._id || user.id)}
-                                >
-                                    Delete
-                                </button>
-                            </td>
+                            {showActions && (
+                                <td>
+                                    <button
+                                        className="btn-icon edit"
+                                        onClick={() => onEdit(user)}
+                                    >
+                                        Edit
+                                    </button>
+                                    <button
+                                        className="btn-icon delete"
+                                        onClick={() => onDelete(user._id || user.id)}
+                                    >
+                                        Delete
+                                    </button>
+                                </td>
+                            )}
                         </tr>
                     ))}
                     {users.length === 0 && (

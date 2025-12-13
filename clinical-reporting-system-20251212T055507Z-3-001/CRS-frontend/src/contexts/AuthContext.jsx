@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       const token = localStorage.getItem('token');
       const userData = localStorage.getItem('user');
-      
+
       if (token && userData) {
         try {
           const storedUser = JSON.parse(userData);
@@ -72,7 +72,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', token);
       const preparedUser = await attachRoleProfile(rawUser);
       localStorage.setItem('user', JSON.stringify(preparedUser));
-      
+
       setUser(preparedUser);
       return preparedUser; // Return the user object directly
     } catch (error) {
@@ -88,14 +88,14 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', token);
       const preparedUser = await attachRoleProfile(rawUser);
       localStorage.setItem('user', JSON.stringify(preparedUser));
-      
+
       setUser(preparedUser);
       return { success: true };
     } catch (error) {
       console.error('Registration error:', error);
-      return { 
-        success: false, 
-        error: error.response?.data?.message || 'Registration failed. Please try again.' 
+      return {
+        success: false,
+        error: error.response?.data?.message || 'Registration failed. Please try again.'
       };
     }
   };
@@ -107,6 +107,12 @@ export const AuthProvider = ({ children }) => {
     navigate('/login');
   };
 
+  const updateLocalUser = (updatedData) => {
+    const newUser = { ...user, ...updatedData };
+    localStorage.setItem('user', JSON.stringify(newUser));
+    setUser(newUser);
+  };
+
   const value = {
     user,
     isAuthenticated: !!user,
@@ -114,6 +120,7 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
+    updateLocalUser,
     loading
   };
 

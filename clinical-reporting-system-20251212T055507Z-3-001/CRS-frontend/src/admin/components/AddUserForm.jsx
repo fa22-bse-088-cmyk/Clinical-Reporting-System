@@ -6,7 +6,7 @@ const AddUserForm = ({ onClose, onAdd, initialData = null }) => {
         name: '',
         email: '',
         password: '',
-        role: 'reception'
+        role: 'receptionist'
     });
 
     useEffect(() => {
@@ -15,7 +15,7 @@ const AddUserForm = ({ onClose, onAdd, initialData = null }) => {
                 name: initialData.name || '',
                 email: initialData.email || '',
                 password: '', // Don't fill password
-                role: initialData.role || 'reception'
+                role: initialData.role || 'receptionist'
             });
         }
     }, [initialData]);

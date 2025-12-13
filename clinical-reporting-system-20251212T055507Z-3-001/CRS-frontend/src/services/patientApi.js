@@ -42,4 +42,9 @@ export const fetchMedicalHistory = async (patientId) => {
     return res.data; // Should include history field
 };
 
+export const updatePatientProfile = async (id, data) => {
+    const res = await api.put(`/patients/${id}`, data);
+    return res.data;
+};
+
 export default api;

@@ -63,15 +63,38 @@ exports.getById = async (req, res, next) => {
 
 exports.update = async (req, res, next) => {
   try {
-    const upd = req.body; delete upd.password;
-    const user = await User.findByIdAndUpdate(req.params.id, upd, { new: true }).select('-password');
-    res.json(user);
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    const { name, email, password, role, contact } = req.body;
+
+    if (name) user.name = name;
+    if (email) user.email = email;
+    if (password && password.trim() !== '') user.password = password; // Pre-save hook will hash this
+    if (role) user.role = role;
+    if (contact) user.contact = contact;
+
+    await user.save();
+
+    const updatedUser = user.toObject();
+    delete updatedUser.password;
+
+    res.json(updatedUser);
   } catch (err) { next(err); }
 };
 
+const Doctor = require('../models/Doctor');
+const Patient = require('../models/Patient');
+
+// ... existing code ...
+
 exports.delete = async (req, res, next) => {
   try {
-    await User.findByIdAndDelete(req.params.id);
+    const userId = req.params.id;
+    await User.findByIdAndDelete(userId);
+    // Cleanup related profiles to ensure data consistency
+    await Doctor.deleteMany({ userId: userId });
+    await Patient.deleteMany({ userId: userId });
     res.json({ message: 'Deleted' });
   } catch (err) { next(err); }
 };

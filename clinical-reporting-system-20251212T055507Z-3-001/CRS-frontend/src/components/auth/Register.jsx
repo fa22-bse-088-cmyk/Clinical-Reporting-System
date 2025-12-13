@@ -42,7 +42,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
+
     if (formData.password !== formData.confirmPassword) {
       return setError('Passwords do not match');
     }
@@ -53,7 +53,7 @@ const Register = () => {
       // Remove confirmPassword before sending to API
       const { confirmPassword, ...userData } = formData;
       const result = await register(userData);
-      
+
       if (result.success) {
         // Redirect based on user role
         navigate(`/${formData.role}/dashboard`);
@@ -166,7 +166,7 @@ const Register = () => {
                 <option value="patient">Patient</option>
                 <option value="doctor">Doctor</option>
                 <option value="lab">Lab Technician</option>
-                <option value="reception">Receptionist</option>
+                <option value="receptionist">Receptionist</option>
               </select>
             </div>
             <div>

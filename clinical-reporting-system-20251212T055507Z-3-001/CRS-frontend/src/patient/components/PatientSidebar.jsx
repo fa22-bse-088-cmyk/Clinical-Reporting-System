@@ -9,7 +9,7 @@ const PatientSidebar = () => {
         { to: '/patient/prescriptions', label: 'Prescriptions' },
         { to: '/patient/reports', label: 'Lab Reports' },
         { to: '/patient/history', label: 'Medical History' },
-        { to: '/patient/profile', label: 'Profile' },
+        { to: '/patient/settings', label: 'Settings' },
     ];
 
     return (
