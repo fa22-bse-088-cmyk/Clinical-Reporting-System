@@ -9,8 +9,12 @@ const SlotSchema = new mongoose.Schema({
 const DoctorSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   specialization: String,
+  qualifications: String,
+  bio: String,
   licenseNumber: String,
   experience: Number,
+  startTime: String, // e.g. "09:00"
+  endTime: String,   // e.g. "17:00"
   isAvailable: { type: Boolean, default: true },
   slots: [SlotSchema]
 });

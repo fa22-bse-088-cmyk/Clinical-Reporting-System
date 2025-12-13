@@ -14,6 +14,7 @@ import DoctorLabRequests from './doctor/pages/DoctorLabRequests';
 import DoctorLabReports from './doctor/pages/DoctorLabReports';
 import DoctorAppointments from './doctor/pages/DoctorAppointments';
 import DoctorPatients from './doctor/pages/DoctorPatients';
+import DoctorProfile from './doctor/pages/DoctorProfile';
 import ReceptionistDashboard from './pages/dashboard/ReceptionistDashboard';
 import LabDashboard from './pages/dashboard/LabDashboard';
 import LabTestProcessor from './pages/lab/LabTestProcessor';
@@ -96,6 +97,7 @@ function App() {
                   <Route path="patients" element={<DoctorPatients />} />
                   <Route path="lab-request" element={<DoctorLabRequests />} />
                   <Route path="lab-reports" element={<DoctorLabReports />} />
+                  <Route path="profile" element={<DoctorProfile />} />
                   <Route index element={<Navigate to="dashboard" replace />} />
                 </Routes>
               </MainLayout>

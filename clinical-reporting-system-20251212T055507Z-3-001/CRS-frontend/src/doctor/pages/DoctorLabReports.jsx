@@ -2,40 +2,32 @@ import React, { useState, useEffect } from 'react';
 import { getLabTests, fetchDoctors } from '../../services/doctorApi';
 import { useAuth } from '../../context/AuthContext';
 
+import '../../doctor/styles/DoctorLabReports.css';
+
 const DoctorLabReports = () => {
     const { user } = useAuth();
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [selectedReport, setSelectedReport] = useState(null);
 
     useEffect(() => {
         const loadReports = async () => {
             if (!user) return;
             try {
-                // Find my doctor profile ID
-                // Ideally this should be in user context or a direct endpoint
-                const docRes = await fetchDoctors(); // Re-using from doctorApi which we assume now exports it or we grab from receptionistApi
-                // Wait, doctorApi doesn't export fetchDoctors. I should check or import it.
-                // Actually doctorApi imports "api", I can just call api.get('/doctors').
-                // Or I can import from receptionistApi which has fetchDoctors.
-                // Let's import from receptionistApi for now to avoid duplicating.
-
-                // Using dynamic import or just standard import if allowed.
-                // Let's rely on filter by doctorId. 
-
-                // Better approach: filter by the doctorId associated with the user
-                // The backend controller for getAllLabTests allows filtering by doctorId.
-
-                // Finding doctor profile:
-                const allDocs = await import('../../services/receptionistApi').then(m => m.fetchDoctors());
-                const myProfile = allDocs.find(d => d.userId._id === user.id || d.userId._id === user._id || d.userId === user.id);
+                // Fetch doctors to find current profile
+                const doctors = await fetchDoctors();
+                const myProfile = doctors.find(d => d.userId?._id === user.id || d.userId?._id === user._id || d.userId === user.id);
 
                 if (myProfile) {
-                    const data = await getLabTests({ doctorId: myProfile._id, status: 'completed' });
-                    // Also fetch verified ones? Status could be 'verified'. 
-                    // Let's fetch all and filter in UI or just fetch without status if we want all history.
-                    // Let's fetch all for this doctor.
                     const allTests = await getLabTests({ doctorId: myProfile._id });
-                    setReports(allTests);
+                    // Filter out tests without valid patient data if desired, or keep all
+                    // For now, let's keep all but handle missing names in UI
+                    const validTests = allTests.filter(t => t.patientId && t.patientId.userId);
+                    setReports(validTests);
+
+                    if (validTests.length > 0) {
+                        setSelectedReport(validTests[0]);
+                    }
                 }
             } catch (error) {
                 console.error("Failed to load reports", error);
@@ -46,113 +38,135 @@ const DoctorLabReports = () => {
         loadReports();
     }, [user]);
 
-    const [selectedReport, setSelectedReport] = useState(null);
-
     return (
-        <div className="p-6">
-            <h1 className="text-2xl font-bold mb-6">Lab Reports</h1>
+        <div className="lab-reports-page">
+            <h1 className="text-2xl font-bold mb-6 text-gray-800">Lab Reports</h1>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* List */}
-                <div className="md:col-span-1 bg-white p-4 rounded shadow h-[calc(100vh-150px)] overflow-auto">
-                    <h2 className="text-lg font-bold mb-4">Patient Reports</h2>
-                    {loading ? <p>Loading...</p> : (
-                        <ul className="space-y-2">
-                            {reports.length === 0 && <p className="text-gray-500">No reports found.</p>}
+            <div className="reports-layout">
+                {/* List Panel */}
+                <div className="reports-list-panel">
+                    <h2 className="panel-title">Patient Reports</h2>
+                    {loading ? <p className="text-gray-400 text-center py-4">Loading...</p> : (
+                        <div className="reports-list">
+                            {reports.length === 0 && <p className="text-gray-500 text-center">No reports found.</p>}
                             {reports.map(report => (
-                                <li
+                                <div
                                     key={report._id}
                                     onClick={() => setSelectedReport(report)}
-                                    className={`p-3 border rounded cursor-pointer hover:bg-blue-50 ${selectedReport?._id === report._id ? 'bg-blue-100 border-blue-500' : ''}`}
+                                    className={`report-item ${selectedReport?._id === report._id ? 'active' : ''}`}
                                 >
-                                    <div className="font-bold">{report.patientId?.name || 'Unknown'}</div>
-                                    <div className="text-sm text-gray-600">{report.testName}</div>
-                                    <div className="text-xs text-gray-500 mt-1 flex justify-between">
-                                        <span>{new Date(report.testDate).toLocaleDateString()}</span>
-                                        <span className={`px-1 rounded ${['completed', 'verified'].includes(report.status) ? 'bg-green-200 text-green-800' : 'bg-yellow-200 text-yellow-800'
-                                            }`}>
+                                    <div className="item-header">
+                                        <span className="item-patient">{report.patientId?.userId?.name || 'Unknown Patient'}</span>
+                                        <span className={`text-xs px-2 py-0.5 rounded ${report.status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
                                             {report.status}
                                         </span>
                                     </div>
-                                </li>
+                                    <div className="item-test">{report.testName}</div>
+                                    <div className="item-meta">
+                                        <span>{new Date(report.testDate || report.createdAt).toLocaleDateString()}</span>
+                                        <span>ID: {report._id.slice(-4)}</span>
+                                    </div>
+                                </div>
                             ))}
-                        </ul>
+                        </div>
                     )}
                 </div>
 
-                {/* Detail View */}
-                <div className="md:col-span-2 bg-white p-6 rounded shadow h-fit min-h-[500px]">
+                {/* Detail Panel */}
+                <div className="report-detail-panel">
                     {selectedReport ? (
                         <div>
-                            <div className="flex justify-between items-start border-b pb-4 mb-4">
+                            <div className="report-header">
                                 <div>
-                                    <h2 className="text-xl font-bold">{selectedReport.testName}</h2>
-                                    <p className="text-gray-600">Patient: {selectedReport.patientId?.name}</p>
-                                    <p className="text-sm text-gray-500">Date: {new Date(selectedReport.testDate).toLocaleString()}</p>
+                                    <h2 className="report-title-large">{selectedReport.testName}</h2>
+                                    <p className="report-patient-info">
+                                        Patient: <span className="font-semibold text-gray-900">{selectedReport.patientId?.userId?.name}</span>
+                                    </p>
+                                    <p className="text-sm text-gray-400 mt-1">
+                                        Date: {new Date(selectedReport.testDate || selectedReport.createdAt).toLocaleString()}
+                                    </p>
                                 </div>
-                                <div className="text-right">
-                                    <p className="text-sm">Status: <span className="font-bold">{selectedReport.status?.toUpperCase()}</span></p>
-                                    <p className="text-xs text-gray-500">ID: {selectedReport._id}</p>
+                                <div className="report-status-box">
+                                    <span className="status-label">Status</span>
+                                    <span className="status-value">{selectedReport.status}</span>
                                 </div>
                             </div>
 
-                            <div className="mb-6">
-                                <h3 className="font-bold mb-2">Results</h3>
+                            <div className="results-section">
+                                <h3 className="section-title">
+                                    <span>🔬</span> Test Results
+                                </h3>
                                 {selectedReport.results && selectedReport.results.length > 0 ? (
-                                    <table className="w-full text-sm border">
-                                        <thead className="bg-gray-50">
+                                    <table className="results-table">
+                                        <thead>
                                             <tr>
-                                                <th className="p-2 border">Parameter</th>
-                                                <th className="p-2 border">Value</th>
-                                                <th className="p-2 border">Unit</th>
-                                                <th className="p-2 border">Reference</th>
+                                                <th>Parameter</th>
+                                                <th>Value</th>
+                                                <th>Unit</th>
+                                                <th>Ref. Range</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {selectedReport.results.map((res, idx) => (
-                                                <tr key={idx} className={res.isAbnormal ? 'bg-red-50' : ''}>
-                                                    <td className="p-2 border">{res.fieldName}</td>
-                                                    <td className={`p-2 border ${res.isAbnormal ? 'font-bold text-red-600' : ''}`}>{res.value}</td>
-                                                    <td className="p-2 border">{res.unit}</td>
-                                                    <td className="p-2 border">{res.referenceRange}</td>
+                                                <tr key={idx} className={res.isAbnormal ? 'row-abnormal' : ''}>
+                                                    <td>{res.fieldName}</td>
+                                                    <td className={res.isAbnormal ? 'value-abnormal' : 'font-medium'}>
+                                                        {res.value}
+                                                    </td>
+                                                    <td>{res.unit}</td>
+                                                    <td>{res.referenceRange}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
                                     </table>
                                 ) : (
-                                    <p className="text-gray-500 italic">No quantitative results recorded.</p>
+                                    <p className="text-gray-500 italic p-4 bg-gray-50 rounded border border-dashed">
+                                        No quantitative results recorded yet.
+                                    </p>
                                 )}
                             </div>
 
-                            <div className="mb-4">
-                                <h3 className="font-bold mb-1">Notes/Comments</h3>
-                                <p className="p-3 bg-gray-50 rounded border">{selectedReport.notes || 'No notes.'}</p>
+                            <div className="mb-6">
+                                <h3 className="section-title">
+                                    <span>📝</span> Comments
+                                </h3>
+                                <div className="p-4 bg-gray-50 rounded-lg border text-gray-700">
+                                    {selectedReport.notes || 'No notes provided by the lab.'}
+                                </div>
                             </div>
 
                             {selectedReport.attachments && selectedReport.attachments.length > 0 && (
                                 <div>
-                                    <h3 className="font-bold mb-2">Attachments</h3>
-                                    <ul className="list-disc pl-5">
+                                    <h3 className="section-title">
+                                        <span>📎</span> Attachments
+                                    </h3>
+                                    <div className="flex gap-2 flex-wrap">
                                         {selectedReport.attachments.map((att, i) => (
-                                            <li key={i}>
-                                                <a href={att.url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
-                                                    {att.name || 'Attachment'}
-                                                </a>
-                                            </li>
+                                            <a
+                                                key={i}
+                                                href={att.url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="px-3 py-2 bg-blue-50 text-blue-600 rounded border border-blue-100 hover:bg-blue-100 text-sm font-medium transition-colors"
+                                            >
+                                                📄 {att.name || `Attachment ${i + 1}`}
+                                            </a>
                                         ))}
-                                    </ul>
+                                    </div>
                                 </div>
                             )}
 
-                            <div className="mt-6 pt-4 border-t flex justify-end">
-                                <button onClick={() => window.print()} className="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300">
-                                    Print Report
+                            <div className="mt-8 pt-6 border-t flex justify-end">
+                                <button onClick={() => window.print()} className="btn-print">
+                                    Print Report 🖨️
                                 </button>
                             </div>
                         </div>
                     ) : (
-                        <div className="flex items-center justify-center h-full text-gray-400">
-                            Select a report to view details
+                        <div className="empty-selection">
+                            <div className="empty-icon">👈</div>
+                            <h3 className="text-xl font-bold mb-2">Select a Report</h3>
+                            <p>Choose a report from the list to view full details.</p>
                         </div>
                     )}
                 </div>

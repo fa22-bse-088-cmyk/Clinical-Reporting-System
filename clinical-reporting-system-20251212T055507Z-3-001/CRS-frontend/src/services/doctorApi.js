@@ -59,6 +59,11 @@ export const fetchPatients = async () => {
     return res.data;
 };
 
+export const updateDoctorProfile = async (id, data) => {
+    const res = await api.put(`/doctors/${id}`, data);
+    return res.data;
+};
+
 export const fetchDoctors = async () => {
     const res = await api.get('/doctors');
     return res.data;

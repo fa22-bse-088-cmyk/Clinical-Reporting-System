@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { fetchDoctors, fetchDoctorAppointments, getLabTests } from '../../doctor/../services/doctorApi';
+import '../../doctor/styles/DoctorDashboard.css';
 
 const DoctorDashboard = () => {
     const { user } = useAuth();
@@ -52,18 +53,65 @@ const DoctorDashboard = () => {
         loadStats();
     }, [user]);
 
+    // Time-based greeting logic
+    const getGreeting = () => {
+        const hour = new Date().getHours();
+        if (hour < 12) return 'Good Morning';
+        if (hour < 18) return 'Good Afternoon';
+        return 'Good Evening';
+    };
+
     return (
-        <div>
-            <h1 className="text-2xl mb-4">Doctor Dashboard</h1>
-            <div className="grid grid-cols-3 gap-4">
-                <div className="p-4 bg-white shadow rounded">
-                    <h3 className="text-gray text-sm">Today's Appointments</h3>
-                    <p className="text-2xl mt-2 font-bold">{loading ? '-' : stats.todayAppointments}</p>
+        <div className="doctor-dashboard">
+            <div className="dashboard-header">
+                <h1 className="dashboard-title">Doctor Dashboard</h1>
+                <p className="dashboard-subtitle">{getGreeting()}, Dr. {user?.name || 'User'}</p>
+            </div>
+
+            <div className="stats-grid">
+                {/* Appointments Card */}
+                <div className="stat-card">
+                    <div>
+                        <div className="stat-header">
+                            <h3 className="stat-title">Today's Appointments</h3>
+                            <div className="stat-icon-wrapper icon-blue">
+                                📅
+                            </div>
+                        </div>
+                        <p className="stat-value">{loading ? '-' : stats.todayAppointments}</p>
+                        <p className="stat-desc">Scheduled for today</p>
+                    </div>
+                    <div className="stat-actions">
+                        <button className="btn-action btn-primary">View Appointments</button>
+                    </div>
                 </div>
-                <div className="p-4 bg-white shadow rounded">
-                    <h3 className="text-gray text-sm">Pending Reports</h3>
-                    <p className="text-2xl mt-2 font-bold">{loading ? '-' : stats.pendingReports}</p>
+
+                {/* Reports Card */}
+                <div className="stat-card">
+                    <div>
+                        <div className="stat-header">
+                            <h3 className="stat-title">Pending Reports</h3>
+                            <div className="stat-icon-wrapper icon-orange">
+                                📝
+                            </div>
+                        </div>
+                        <p className="stat-value">{loading ? '-' : stats.pendingReports}</p>
+                        <p className="stat-desc">Awaiting verification</p>
+                    </div>
+                    <div className="stat-actions">
+                        <button className="btn-action btn-outline">Review Reports</button>
+                    </div>
                 </div>
+            </div>
+
+            <div className="welcome-section">
+                <span className="welcome-icon">👋</span>
+                <h3 className="welcome-title">Have a great day, Dr. {user?.name?.split(' ')[0]}!</h3>
+                <p className="welcome-text">
+                    {stats.todayAppointments > 0
+                        ? `You have ${stats.todayAppointments} appointments pending your attention today.`
+                        : "You're all caught up! No appointments scheduled for today."}
+                </p>
             </div>
         </div>
     );

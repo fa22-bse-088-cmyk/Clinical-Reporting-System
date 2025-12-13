@@ -22,6 +22,7 @@ const Sidebar = () => {
                     { to: '/doctor/patients', label: 'My Patients' },
                     { to: '/doctor/lab-request', label: 'Order Lab Test' },
                     { to: '/doctor/lab-reports', label: 'Lab Reports' },
+                    { to: '/doctor/profile', label: 'My Profile' },
                 ];
             case 'reception':
             case 'receptionist':
