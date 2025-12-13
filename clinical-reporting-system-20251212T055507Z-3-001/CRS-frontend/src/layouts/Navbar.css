@@ -1,84 +1,43 @@
 .navbar {
     height: 80px;
-    /* Increased height */
-    background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
-    /* Light off-white gradient */
-    border-bottom: 1px solid rgba(229, 231, 235, 0.5);
-    /* Subtle border */
+    background: #ffffff;
+    /* Pure white */
+    border-bottom: 1px solid #f3f4f6;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 2rem;
+    padding: 0 3rem;
+    /* Increased padding */
     position: sticky;
     top: 0;
     z-index: 50;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    /* Soft shadow */
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+    /* Very subtle shadow */
 }
 
 .navbar-brand {
     font-size: 1.5rem;
-    /* Larger font */
     font-weight: 800;
-    color: var(--primary-color);
+    color: #2563eb;
+    /* Premium Blue */
     display: flex;
     align-items: center;
-    gap: 1rem;
-    /* Proper spacing between logo and text */
+    gap: 0.75rem;
+    letter-spacing: -0.02em;
 }
 
 .brand-logo {
     font-size: 1.8rem;
-    /* Bigger logo icon */
+    filter: drop-shadow(0 2px 4px rgba(37, 99, 235, 0.2));
 }
 
 .navbar-user {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
-    /* Increased gap */
+    gap: 2rem;
 }
 
-/* Notification Styles */
-.nav-action-item {
-    position: relative;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    /* Circle background */
-    background-color: #f3f4f6;
-    /* Light gray background */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    color: #4b5563;
-}
-
-.nav-action-item:hover {
-    background-color: #e5e7eb;
-    color: #111827;
-}
-
-.notification-badge {
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    background-color: #ef4444;
-    /* Red badge */
-    color: white;
-    font-size: 0.7rem;
-    font-weight: 700;
-    height: 18px;
-    min-width: 18px;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid #fff;
-    /* Border to separate from icon */
-}
+/* Removed Notification Styles */
 
 .user-info {
     text-align: right;

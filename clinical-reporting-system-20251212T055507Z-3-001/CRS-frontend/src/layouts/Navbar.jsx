@@ -12,10 +12,7 @@ const Navbar = () => {
                 <span>CRS</span>
             </div>
             <div className="navbar-user">
-                <div className="nav-action-item" title="Notifications">
-                    <span style={{ fontSize: '1.2rem' }}>🔔</span>
-                    <span className="notification-badge">3</span>
-                </div>
+
 
                 <div className="user-info">
                     <span className="user-name">{user?.name || 'Guest'}</span>

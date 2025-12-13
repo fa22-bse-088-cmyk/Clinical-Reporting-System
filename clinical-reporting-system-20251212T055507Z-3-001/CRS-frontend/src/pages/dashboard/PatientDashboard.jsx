@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { fetchMyAppointments, fetchMyLabReports } from '../../services/patientApi';
 import { fetchPatients } from '../../services/doctorApi';
+import '../../patient/styles/PatientDashboard.css';
+import '../../patient/styles/PatientAppointments.css'; // Reuse status badge styles
 
 const PatientDashboard = () => {
     const { user } = useAuth();
@@ -67,67 +69,75 @@ const PatientDashboard = () => {
     };
 
     return (
-        <div>
-            <h1 className="text-2xl mb-4">Patient Dashboard</h1>
-            <div className="bg-blue-50 p-4 rounded-lg mb-6 border border-blue-100">
-                <p className="text-gray-700">
+        <div className="dashboard-container">
+            <div className="dashboard-header">
+                <h1 className="dashboard-title">Patient Dashboard</h1>
+            </div>
+
+            <div className="welcome-card">
+                <p className="welcome-text">
                     Welcome to your Patient Portal. Here you can view your upcoming appointments, access your medical history,
                     and download your lab test reports securely. We are committed to providing you with the best healthcare experience.
                 </p>
             </div>
-            <div className="grid grid-cols-2 gap-4 mb-8">
-                <div className="p-4 bg-white shadow rounded">
-                    <h3 className="text-gray text-sm">Upcoming Appointments</h3>
-                    <p className="text-2xl mt-2 font-bold">{loading ? '-' : stats.upcomingAppointments}</p>
+
+            <div className="stats-grid">
+                <div className="stat-card">
+                    <div className="stat-header">
+                        <div className="stat-icon-wrapper icon-blue">
+                            📅
+                        </div>
+                        <span className="stat-title">Upcoming Appointments</span>
+                    </div>
+                    <div className="stat-value">{loading ? '-' : stats.upcomingAppointments}</div>
                 </div>
-                <div className="p-4 bg-white shadow rounded">
-                    <h3 className="text-gray text-sm">Available Lab Reports</h3>
-                    <p className="text-2xl mt-2 font-bold">{loading ? '-' : stats.availableReports}</p>
+                <div className="stat-card">
+                    <div className="stat-header">
+                        <div className="stat-icon-wrapper icon-indigo">
+                            📝
+                        </div>
+                        <span className="stat-title">Available Lab Reports</span>
+                    </div>
+                    <div className="stat-value">{loading ? '-' : stats.availableReports}</div>
                 </div>
             </div>
 
-            <div className="bg-white shadow rounded p-4">
-                <h3 className="text-lg font-semibold mb-4">Upcoming Schedule</h3>
+            <div className="schedule-section">
+                <h3 className="section-title">📅 Upcoming Schedule</h3>
                 {loading ? <p>Loading...</p> : (
                     recentAppointments.length > 0 ? (
-                        <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-gray-50">
-                                    <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time Remaining</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
-                                    {recentAppointments.map((appt) => (
-                                        <tr key={appt._id || appt.id}>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                {new Date(appt.appointmentDate || appt.date).toLocaleString()}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                {appt.doctor?.name || appt.doctorName || 'Unknown'}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                {appt.reason || '-'}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800`}>
-                                                    {appt.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap font-medium text-indigo-600">
-                                                {getTimeRemaining(appt.appointmentDate || appt.date)}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                        <div className="schedule-grid">
+                            {recentAppointments.map((appt) => (
+                                <div key={appt._id || appt.id} className="schedule-card">
+                                    <div className="schedule-info">
+                                        <div className="schedule-date-box">
+                                            <span className="schedule-date">
+                                                {new Date(appt.appointmentDate || appt.date).toLocaleDateString()}
+                                            </span>
+                                            <span className="schedule-time">
+                                                {new Date(appt.appointmentDate || appt.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            </span>
+                                        </div>
+                                        <div className="schedule-details">
+                                            <span className="doctor-name">{appt.doctor?.name || appt.doctorName || 'Unknown Doctor'}</span>
+                                            <span className="visit-reason">{appt.reason || 'Check-up'}</span>
+                                        </div>
+                                    </div>
+                                    <div className="schedule-meta">
+                                        <span className="time-badge">
+                                            {getTimeRemaining(appt.appointmentDate || appt.date)}
+                                        </span>
+                                        <span className={`status-badge status-${(appt.status || 'booked').toLowerCase()}`}>
+                                            {appt.status}
+                                        </span>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     ) : (
-                        <p className="text-gray-500 text-center py-4">No upcoming appointments.</p>
+                        <div className="empty-state-box">
+                            <p className="empty-text">No upcoming appointments scheduled.</p>
+                        </div>
                     )
                 )}
             </div>

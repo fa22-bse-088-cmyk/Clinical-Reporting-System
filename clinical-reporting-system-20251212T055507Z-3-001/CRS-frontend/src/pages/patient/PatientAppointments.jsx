@@ -243,13 +243,13 @@ const PatientAppointments = () => {
                                 <p className="empty-text">No appointments found.</p>
                             </div>
                         ) : (
-                            <table className="appointments-table">
+                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                                 <thead className="table-header">
                                     <tr>
-                                        <th style={{ width: '25%' }}>Date / Time</th>
-                                        <th style={{ width: '25%' }}>Doctor</th>
-                                        <th style={{ width: '35%' }}>Reason</th>
-                                        <th style={{ width: '15%' }}>Status</th>
+                                        <th>Date & Time</th>
+                                        <th>Doctor</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>

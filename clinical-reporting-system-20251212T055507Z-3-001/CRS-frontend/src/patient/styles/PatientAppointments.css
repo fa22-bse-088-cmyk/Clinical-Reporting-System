@@ -276,24 +276,11 @@
     background-color: #f9fafb;
 }
 
-
-/* Update table styles for fixed layout */
-.appointments-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-}
-
 .table-cell {
     padding: 1.25rem 1.5rem;
     color: #374151;
-    text-align: left;
-    vertical-align: middle;
-    text-transform: capitalize;
-    /* Standardize capitalization */
 }
 
-/* Status Badges */
 .status-badge {
     padding: 0.25rem 0.75rem;
     border-radius: 9999px;
@@ -306,21 +293,17 @@
 .status-completed {
     background-color: #dcfce7;
     color: #166534;
-    /* Green */
 }
 
 .status-cancelled {
     background-color: #fee2e2;
     color: #991b1b;
-    /* Red */
 }
 
 .status-pending,
-.status-booked,
-.status-scheduled {
-    background-color: #fef3c7;
-    /* Yellow */
-    color: #b45309;
+.status-booked {
+    background-color: #dbeafe;
+    color: #1e40af;
 }
 
 /* Empty State */
