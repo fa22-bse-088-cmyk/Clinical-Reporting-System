@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { fetchPatients, createLabRequest, getLabRequests, fetchDoctors } from '../../services/doctorApi';
+import { fetchPatients, createLabRequest, getLabRequests, fetchDoctors, fetchDoctorAppointments } from '../../services/doctorApi';
 import { useAuth } from '../../context/AuthContext';
 
 import '../../doctor/styles/DoctorLabRequests.css';
@@ -22,11 +22,39 @@ const DoctorLabRequests = () => {
     const loadData = async () => {
         try {
             setLoading(true);
-            const [pData, rData] = await Promise.all([
+
+            // Get doctor profile first
+            const doctors = await fetchDoctors();
+            const myProfile = doctors.find(d => {
+                if (!d.userId) return false;
+                const userIdToMatch = d.userId._id || d.userId;
+                const currentUserId = user._id || user.id;
+                return userIdToMatch === currentUserId || userIdToMatch?.toString() === currentUserId?.toString();
+            });
+
+            if (!myProfile) {
+                setPatients([]);
+                setRequests([]);
+                setLoading(false);
+                return;
+            }
+
+            // Fetch appointments, patients, and requests
+            const [appointments, allPatients, rData] = await Promise.all([
+                fetchDoctorAppointments(myProfile._id),
                 fetchPatients(),
                 getLabRequests()
             ]);
-            setPatients(pData || []);
+
+            // Get unique patient IDs from appointments
+            const myPatientIds = new Set((appointments || []).map(appt => appt.patientId));
+
+            // Filter to show only patients with appointments and valid userId
+            const myPatients = (allPatients || []).filter(p =>
+                myPatientIds.has(p._id) && p.userId !== null && p.userId !== undefined
+            );
+
+            setPatients(myPatients);
             setRequests(rData || []);
         } catch (error) {
             console.error("Failed to load data", error);

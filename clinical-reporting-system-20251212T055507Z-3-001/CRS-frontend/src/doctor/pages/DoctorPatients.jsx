@@ -23,7 +23,12 @@ const DoctorPatients = () => {
 
             // 1. Get Doctor Profile ID
             const doctors = await fetchDoctors();
-            const myProfile = doctors.find(d => d.userId._id === user.id || d.userId._id === user._id || d.userId === user.id);
+            const myProfile = doctors.find(d => {
+                if (!d.userId) return false;
+                const userIdToMatch = d.userId._id || d.userId;
+                const currentUserId = user._id || user.id;
+                return userIdToMatch === currentUserId || userIdToMatch?.toString() === currentUserId?.toString();
+            });
 
             if (!myProfile) {
                 setPatients([]); // No profile found
@@ -40,8 +45,10 @@ const DoctorPatients = () => {
             // Appointments normalized logic uses patientId
             const myPatientIds = new Set(appointments.map(appt => appt.patientId));
 
-            // 4. Filter Patients List
-            const myPatients = allPatients.filter(p => myPatientIds.has(p._id));
+            // 4. Filter Patients List - exclude deleted patients (userId is null)
+            const myPatients = allPatients.filter(p =>
+                myPatientIds.has(p._id) && p.userId !== null && p.userId !== undefined
+            );
 
             setPatients(myPatients);
         } catch (error) {

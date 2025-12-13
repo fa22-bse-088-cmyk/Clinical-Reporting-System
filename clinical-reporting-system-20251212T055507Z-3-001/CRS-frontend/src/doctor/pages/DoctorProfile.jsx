@@ -29,14 +29,27 @@ const DoctorProfile = () => {
     const loadData = async () => {
         try {
             setLoading(true);
+            console.log('Current user:', user);
             const doctors = await fetchDoctors();
-            const myProfile = doctors.find(d => d.userId._id === user.id || d.userId._id === user._id || d.userId === user.id);
+            console.log('All doctors:', doctors);
+
+            // Try multiple ways to match the doctor profile
+            const myProfile = doctors.find(d => {
+                const userIdToMatch = d.userId?._id || d.userId;
+                const currentUserId = user._id || user.id;
+                console.log('Comparing:', userIdToMatch, 'with', currentUserId);
+                return userIdToMatch === currentUserId ||
+                    userIdToMatch?.toString() === currentUserId?.toString();
+            });
+
+            console.log('Found profile:', myProfile);
 
             if (myProfile) {
                 setProfileId(myProfile._id);
-                // Safeguard against missing userId population
                 const userData = myProfile.userId || {};
-                setFormData({
+
+                // Set form data with multiple fallbacks
+                const newFormData = {
                     name: userData.name || user.name || '',
                     email: userData.email || user.email || '',
                     contact: userData.contact?.phone || userData.contact || '',
@@ -47,7 +60,18 @@ const DoctorProfile = () => {
                     bio: myProfile.bio || '',
                     startTime: myProfile.startTime || '',
                     endTime: myProfile.endTime || ''
-                });
+                };
+
+                console.log('Setting form data:', newFormData);
+                setFormData(newFormData);
+            } else {
+                // If no profile found, at least populate user data from context
+                console.log('No doctor profile found, using user context data');
+                setFormData(prev => ({
+                    ...prev,
+                    name: user.name || '',
+                    email: user.email || ''
+                }));
             }
         } catch (error) {
             console.error("Failed to load profile", error);

@@ -69,7 +69,11 @@ const AppointmentForm = ({ patients, doctors, onSubmit }) => {
             </div>
 
             {formData.doctorId && formData.date && (
-                <TimeSlotSelector onSelect={time => setFormData({ ...formData, time })} />
+                <TimeSlotSelector
+                    doctorId={formData.doctorId}
+                    date={formData.date}
+                    onSelect={time => setFormData({ ...formData, time })}
+                />
             )}
 
             <div className="form-group">

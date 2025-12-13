@@ -18,7 +18,17 @@ const DoctorAppointments = () => {
         try {
             setLoading(true);
             const doctors = await fetchDoctors();
-            const myProfile = doctors.find(d => d.userId?._id === user.id || d.userId?._id === user._id || d.userId === user.id);
+            console.log('User:', user);
+            console.log('Doctors:', doctors);
+
+            const myProfile = doctors.find(d => {
+                if (!d.userId) return false;
+                const docUserId = d.userId._id || d.userId;
+                const currentUserId = user._id || user.id;
+                return docUserId?.toString() === currentUserId?.toString();
+            });
+
+            console.log('Found Profile:', myProfile);
 
             if (myProfile) {
                 const data = await fetchDoctorAppointments(myProfile._id);

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { getLabTests, fetchDoctors } from '../../services/doctorApi';
 import { useAuth } from '../../context/AuthContext';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 import '../../doctor/styles/DoctorLabReports.css';
 
@@ -37,6 +39,25 @@ const DoctorLabReports = () => {
         };
         loadReports();
     }, [user]);
+
+    const handleExportPDF = async () => {
+        const input = document.getElementById('report-content');
+        if (!input) return;
+
+        try {
+            const canvas = await html2canvas(input, { scale: 2 });
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            pdf.save(`Lab_Report_${selectedReport?.testName || 'Unknown'}.pdf`);
+        } catch (error) {
+            console.error("Failed to generate PDF", error);
+            alert("Failed to export PDF");
+        }
+    };
 
     return (
         <div className="lab-reports-page">
@@ -75,7 +96,7 @@ const DoctorLabReports = () => {
                 {/* Detail Panel */}
                 <div className="report-detail-panel">
                     {selectedReport ? (
-                        <div>
+                        <div id="report-content" className="p-4 bg-white">
                             <div className="report-header">
                                 <div>
                                     <h2 className="report-title-large">{selectedReport.testName}</h2>
@@ -157,8 +178,8 @@ const DoctorLabReports = () => {
                             )}
 
                             <div className="mt-8 pt-6 border-t flex justify-end">
-                                <button onClick={() => window.print()} className="btn-print">
-                                    Print Report 🖨️
+                                <button onClick={handleExportPDF} className="btn-print bg-indigo-600 text-white hover:bg-indigo-700">
+                                    Export as PDF 📄
                                 </button>
                             </div>
                         </div>

@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { listAppointments, createAppointment } from '../../services/appointmentApi';
 import api from '../../config/api';
 import { fetchPatients } from '../../services/patientApi';
+import TimeSlotSelector from '../../reception/components/TimeSlotSelector';
 import './AppointmentPage.css';
 
 const AppointmentPage = () => {
@@ -106,32 +107,34 @@ const AppointmentPage = () => {
                                 onChange={(e) => setSelectedDoctor(e.target.value)}
                             >
                                 <option value="">-- Choose Doctor --</option>
-                                {doctors.map(doc => (
-                                    <option key={doc._id || doc.id} value={doc._id || doc.id}>{doc.userId?.name || doc.name} ({doc.specialization})</option>
-                                ))}
+                                {doctors
+                                    .filter(doc => doc.userId?.name || doc.name)
+                                    .map(doc => (
+                                        <option key={doc._id || doc.id} value={doc._id || doc.id}>{doc.userId?.name || doc.name} ({doc.specialization})</option>
+                                    ))}
                             </select>
+
+
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="form-group">
-                                <label className="form-label">Date</label>
-                                <input
-                                    type="date"
-                                    className="form-control"
-                                    value={selectedDate}
-                                    onChange={(e) => setSelectedDate(e.target.value)}
-                                />
-                            </div>
-                            <div className="form-group">
-                                <label className="form-label">Time</label>
-                                <input
-                                    type="time"
-                                    className="form-control"
-                                    value={selectedTime}
-                                    onChange={(e) => setSelectedTime(e.target.value)}
-                                />
-                            </div>
+                        <div className="form-group">
+                            <label className="form-label">Date</label>
+                            <input
+                                type="date"
+                                className="form-control"
+                                value={selectedDate}
+                                onChange={(e) => setSelectedDate(e.target.value)}
+                            />
                         </div>
+
+                        {/* Time Slot Selector */}
+                        {selectedDoctor && selectedDate && (
+                            <TimeSlotSelector
+                                doctorId={selectedDoctor}
+                                date={selectedDate}
+                                onSelect={(time) => setSelectedTime(time)}
+                            />
+                        )}
 
                         <div className="form-group">
                             <label className="form-label">Reason</label>
@@ -174,8 +177,8 @@ const AppointmentPage = () => {
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 };
 

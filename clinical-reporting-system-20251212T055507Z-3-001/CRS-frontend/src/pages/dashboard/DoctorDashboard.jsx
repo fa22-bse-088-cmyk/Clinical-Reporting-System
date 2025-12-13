@@ -1,25 +1,53 @@
 import React, { useEffect, useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { fetchDoctors, fetchDoctorAppointments, getLabTests } from '../../doctor/../services/doctorApi';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { fetchDoctors, fetchDoctorAppointments, getLabTests } from '../../services/doctorApi';
 import '../../doctor/styles/DoctorDashboard.css';
 
 const DoctorDashboard = () => {
     const { user } = useAuth();
+    const navigate = useNavigate();
     const [stats, setStats] = useState({
         todayAppointments: 0,
         pendingReports: 0
     });
     const [loading, setLoading] = useState(true);
+    const [currentTime, setCurrentTime] = useState(new Date());
+    const [doctorProfile, setDoctorProfile] = useState(null);
+
+    // Update current time every minute
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentTime(new Date());
+        }, 60000);
+        return () => clearInterval(timer);
+    }, []);
 
     useEffect(() => {
         const loadStats = async () => {
+            console.log("Dashboard: loadStats called. User:", user);
             if (!user) return;
             try {
                 // Get Doctor Profile
                 const doctors = await fetchDoctors();
-                const myProfile = doctors.find(d => d.userId._id === user.id || d.userId._id === user._id || d.userId === user.id);
 
-                if (!myProfile) return;
+                // Robust matching logic
+                const myProfile = doctors.find(d => {
+                    if (!d.userId) return false;
+                    const docUserId = d.userId._id || d.userId;
+                    const currentUserId = user._id || user.id;
+                    return docUserId?.toString() === currentUserId?.toString();
+                });
+
+                console.log('Dashboard: My profile found:', myProfile);
+
+                if (!myProfile) {
+                    console.warn("Dashboard: No doctor profile linked to this user.");
+                    setLoading(false);
+                    return;
+                }
+
+                setDoctorProfile(myProfile);
 
                 // Fetch data
                 const [appointments, tests] = await Promise.all([
@@ -51,7 +79,36 @@ const DoctorDashboard = () => {
         };
 
         loadStats();
+
+        // Reload when page becomes visible again (after navigating back)
+        const handleVisibilityChange = () => {
+            if (!document.hidden) {
+                loadStats();
+            }
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
     }, [user]);
+
+    // Check if doctor is currently available
+    const isCurrentlyAvailable = () => {
+        if (!doctorProfile?.startTime || !doctorProfile?.endTime) return false;
+
+        const now = new Date();
+        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+        const [startHour, startMin] = doctorProfile.startTime.split(':').map(Number);
+        const [endHour, endMin] = doctorProfile.endTime.split(':').map(Number);
+
+        const startMinutes = startHour * 60 + startMin;
+        const endMinutes = endHour * 60 + endMin;
+
+        return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+    };
 
     // Time-based greeting logic
     const getGreeting = () => {
@@ -99,7 +156,44 @@ const DoctorDashboard = () => {
                         <p className="stat-desc">Awaiting verification</p>
                     </div>
                     <div className="stat-actions">
-                        <button className="btn-action btn-outline">Review Reports</button>
+                        <button className="btn-action btn-outline" onClick={() => navigate('/doctor/lab-reports')}>Review Reports</button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Availability Status Card */}
+            <div className="stat-card" style={{ gridColumn: '1 / -1' }}>
+                <div className="stat-header">
+                    <h3 className="stat-title">🕐 Doctor Availability Status</h3>
+                </div>
+                <div style={{
+                    padding: '1.5rem',
+                    borderRadius: '0.75rem',
+                    border: `2px solid ${isCurrentlyAvailable() ? '#10b981' : '#ef4444'}`,
+                    backgroundColor: isCurrentlyAvailable() ? '#f0fdf4' : '#fef2f2',
+                    textAlign: 'center',
+                    marginTop: '1rem'
+                }}>
+                    <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>
+                        {isCurrentlyAvailable() ? '✅' : '❌'}
+                    </div>
+                    <div style={{
+                        fontSize: '1.5rem',
+                        fontWeight: '700',
+                        color: isCurrentlyAvailable() ? '#059669' : '#dc2626',
+                        marginBottom: '0.5rem'
+                    }}>
+                        {isCurrentlyAvailable() ? 'Currently Available' : 'Currently Unavailable'}
+                    </div>
+                    <div style={{ fontSize: '0.9rem', color: '#6b7280', marginBottom: '0.75rem' }}>
+                        {doctorProfile?.startTime && doctorProfile?.endTime ? (
+                            <>Working Hours: {doctorProfile.startTime} - {doctorProfile.endTime}</>
+                        ) : (
+                            'Please set your working hours in Profile Settings'
+                        )}
+                    </div>
+                    <div style={{ fontSize: '0.85rem', color: '#9ca3af' }}>
+                        Current Time: {currentTime.toLocaleTimeString()}
                     </div>
                 </div>
             </div>

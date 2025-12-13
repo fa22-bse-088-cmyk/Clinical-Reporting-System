@@ -131,6 +131,7 @@ const PatientAppointments = () => {
                     <h1 className="page-title">My Appointments</h1>
                     <button
                         onClick={() => setShowBookingForm(!showBookingForm)}
+                        style={{ width: 'fit-content' }}
                         className={`btn-action btn-toggle ${showBookingForm ? 'btn-danger-soft' : 'btn-primary'}`}
                     >
                         <span style={{ fontSize: '1.25rem', lineHeight: 1 }}>{showBookingForm ? '×' : '+'}</span>
@@ -242,13 +243,13 @@ const PatientAppointments = () => {
                                 <p className="empty-text">No appointments found.</p>
                             </div>
                         ) : (
-                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                            <table className="appointments-table">
                                 <thead className="table-header">
                                     <tr>
-                                        <th>Date & Time</th>
-                                        <th>Doctor</th>
-                                        <th>Reason</th>
-                                        <th>Status</th>
+                                        <th style={{ width: '25%' }}>Date / Time</th>
+                                        <th style={{ width: '25%' }}>Doctor</th>
+                                        <th style={{ width: '35%' }}>Reason</th>
+                                        <th style={{ width: '15%' }}>Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>

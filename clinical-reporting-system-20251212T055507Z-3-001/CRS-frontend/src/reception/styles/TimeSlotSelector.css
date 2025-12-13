@@ -11,19 +11,44 @@
 
 .slot-btn {
     padding: 0.75rem;
-    border: 1px solid var(--border-color);
-    background: white;
-    border-radius: var(--radius-sm);
+    border: 2px solid #d1d5db;
+    background: #f0fdf4;
+    border-radius: 0.5rem;
     cursor: pointer;
     transition: all 0.2s;
+    font-weight: 500;
+    color: #15803d;
+    position: relative;
 }
 
-.slot-btn:hover {
-    border-color: var(--primary-color);
+.slot-btn:hover:not(:disabled) {
+    border-color: #22c55e;
+    background: #dcfce7;
 }
 
 .slot-btn.active {
-    background: var(--primary-color);
+    background: #3b82f6;
     color: white;
-    border-color: var(--primary-color);
+    border-color: #3b82f6;
+}
+
+.slot-btn.booked {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.slot-btn.booked:hover {
+    border-color: #fca5a5;
+    background: #fee2e2;
+}
+
+.booked-label {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+    color: #dc2626;
 }

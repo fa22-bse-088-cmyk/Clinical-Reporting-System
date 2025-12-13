@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { listTestRequests, listLabTests, createLabTest } from '../../services/labApi';
 import { useNavigate } from 'react-router-dom';
+import './LabDashboard.css';
 
 const LabDashboard = () => {
     const navigate = useNavigate();
@@ -48,102 +49,61 @@ const LabDashboard = () => {
         navigate(`/lab/process/${testId}`);
     };
 
+
+
     return (
-        <div className="p-6">
-            <h1 className="text-2xl font-bold mb-6">Lab Dashboard</h1>
+        <div className="lab-dashboard">
+            <h1 className="dashboard-title">Lab Dashboard</h1>
 
-            <div className="grid grid-cols-1 gap-8">
-                {/* Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="p-4 bg-blue-50 border border-blue-200 rounded shadow-sm">
-                        <h3 className="text-blue-800 font-bold">New Requests</h3>
-                        <p className="text-2xl font-bold text-blue-900">{pendingRequests.length}</p>
-                    </div>
-                    <div className="p-4 bg-yellow-50 border border-yellow-200 rounded shadow-sm">
-                        <h3 className="text-yellow-800 font-bold">In Progress</h3>
-                        <p className="text-2xl font-bold text-yellow-900">{myTests.filter(t => t.status === 'in-progress').length}</p>
-                    </div>
+            <div className="stats-grid">
+                <div className="stat-card blue">
+                    <h3 className="stat-title">New Requests</h3>
+                    <p className="stat-value">{pendingRequests.length}</p>
+                </div>
+                <div className="stat-card yellow">
+                    <h3 className="stat-title">In Progress</h3>
+                    <p className="stat-value">{myTests.filter(t => t.status === 'in-progress').length}</p>
+                </div>
+            </div>
+
+            {/* Pending Requests Section */}
+            <div className="dashboard-section">
+                <div className="section-header">
+                    <h2 className="section-title">Incoming Test Requests</h2>
                 </div>
 
-                {/* Pending Requests Section */}
-                <div className="bg-white p-6 rounded shadow">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">Incoming Test Requests</h2>
-                    {loading ? <p>Loading...</p> : (
-                        <div className="overflow-auto">
-                            {pendingRequests.length === 0 ? <p className="text-gray-500">No pending requests.</p> : (
-                                <table className="w-full text-left">
-                                    <thead className="bg-gray-100">
-                                        <tr>
-                                            <th className="p-3">Date</th>
-                                            <th className="p-3">Patient</th>
-                                            <th className="p-3">Test</th>
-                                            <th className="p-3">Doctor</th>
-                                            <th className="p-3">Priority</th>
-                                            <th className="p-3">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {pendingRequests.map(req => (
-                                            <tr key={req._id} className="border-t hover:bg-gray-50">
-                                                <td className="p-3">{new Date(req.createdAt).toLocaleDateString()}</td>
-                                                <td className="p-3">{req.patientId?.userId?.name || 'Unknown'}</td>
-                                                <td className="p-3 font-medium">{req.testName}</td>
-                                                <td className="p-3">{req.doctorId?.userId?.name || 'Unknown'}</td>
-                                                <td className="p-3">
-                                                    <span className={`px-2 py-1 rounded text-xs uppercase font-bold ${req.priority === 'urgent' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'
-                                                        }`}>
-                                                        {req.priority}
-                                                    </span>
-                                                </td>
-                                                <td className="p-3">
-                                                    <button
-                                                        onClick={() => handleAccept(req)}
-                                                        className="bg-blue-600 text-white px-4 py-1.5 rounded hover:bg-blue-700 text-sm"
-                                                    >
-                                                        Accept
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            )}
-                        </div>
-                    )}
-                </div>
-
-                {/* My Active Tests Section */}
-                <div className="bg-white p-6 rounded shadow">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">My Active Tests</h2>
-                    <div className="overflow-auto">
-                        {myTests.length === 0 ? <p className="text-gray-500">No active tests.</p> : (
-                            <table className="w-full text-left">
-                                <thead className="bg-gray-100">
+                {loading ? <p className="empty-text">Loading...</p> : (
+                    <div className="table-container">
+                        {pendingRequests.length === 0 ? <p className="empty-text">No pending requests.</p> : (
+                            <table className="dashboard-table">
+                                <thead>
                                     <tr>
-                                        <th className="p-3">Started</th>
-                                        <th className="p-3">Patient</th>
-                                        <th className="p-3">Test</th>
-                                        <th className="p-3">Status</th>
-                                        <th className="p-3">Action</th>
+                                        <th>Date</th>
+                                        <th>Patient</th>
+                                        <th>Test</th>
+                                        <th>Doctor</th>
+                                        <th>Priority</th>
+                                        <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {myTests.map(test => (
-                                        <tr key={test._id} className="border-t hover:bg-gray-50">
-                                            <td className="p-3">{new Date(test.createdAt).toLocaleDateString()}</td>
-                                            <td className="p-3">{test.patientId?.name || 'Unknown'}</td>
-                                            <td className="p-3">{test.testName}</td>
-                                            <td className="p-3">
-                                                <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs uppercase font-bold">
-                                                    {test.status}
+                                    {pendingRequests.map(req => (
+                                        <tr key={req._id}>
+                                            <td>{new Date(req.createdAt).toLocaleDateString()}</td>
+                                            <td><span className="font-medium text-gray-900">{req.patientId?.userId?.name || 'Unknown'}</span></td>
+                                            <td>{req.testName}</td>
+                                            <td>{req.doctorId?.userId?.name || 'Unknown'}</td>
+                                            <td>
+                                                <span className={`badge ${req.priority || 'routine'}`}>
+                                                    {req.priority || 'routine'}
                                                 </span>
                                             </td>
-                                            <td className="p-3">
+                                            <td>
                                                 <button
-                                                    onClick={() => handleProcess(test._id)}
-                                                    className="bg-green-600 text-white px-4 py-1.5 rounded hover:bg-green-700 text-sm"
+                                                    onClick={() => handleAccept(req)}
+                                                    className="btn-primary"
                                                 >
-                                                    Process Results
+                                                    Accept
                                                 </button>
                                             </td>
                                         </tr>
@@ -152,6 +112,51 @@ const LabDashboard = () => {
                             </table>
                         )}
                     </div>
+                )}
+            </div>
+
+            {/* My Active Tests Section */}
+            <div className="dashboard-section">
+                <div className="section-header">
+                    <h2 className="section-title">My Active Tests</h2>
+                </div>
+
+                <div className="table-container">
+                    {myTests.length === 0 ? <p className="empty-text">No active tests in progress.</p> : (
+                        <table className="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Started</th>
+                                    <th>Patient</th>
+                                    <th>Test</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {myTests.map(test => (
+                                    <tr key={test._id}>
+                                        <td>{new Date(test.createdAt).toLocaleDateString()}</td>
+                                        <td><span className="font-medium text-gray-900">{test.patientId?.name || 'Unknown'}</span></td>
+                                        <td>{test.testName}</td>
+                                        <td>
+                                            <span className={`badge ${test.status}`}>
+                                                {test.status}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button
+                                                onClick={() => handleProcess(test._id)}
+                                                className="btn-success"
+                                            >
+                                                Process Results
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
                 </div>
             </div>
         </div>

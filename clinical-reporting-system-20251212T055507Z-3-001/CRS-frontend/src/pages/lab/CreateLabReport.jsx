@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '../../config/api';
+import './CreateLabReport.css';
 
 const CreateLabReport = () => {
     const { testType } = useParams();
@@ -129,6 +130,16 @@ const CreateLabReport = () => {
             const response = await api.post('/lab-tests', payload);
             console.log('Response:', response);
 
+            // Update request status if requestId is present
+            const requestId = searchParams.get('requestId');
+            if (requestId) {
+                try {
+                    await api.patch(`/test-requests/${requestId}/status`, { status: 'done' });
+                } catch (err) {
+                    console.error("Failed to update request status", err);
+                }
+            }
+
             alert('Lab report created successfully!');
             navigate('/lab/reports');
         } catch (error) {
@@ -140,20 +151,23 @@ const CreateLabReport = () => {
     };
 
     return (
-        <div className="p-6">
-            <div className="flex items-center justify-between mb-6">
-                <h1 className="text-2xl font-bold">Create {testType} Report</h1>
-                <button onClick={() => navigate('/lab/reports')} className="text-gray-600 hover:text-gray-800">
-                    ← Back to Reports
+        <div className="create-report-page">
+            <div className="page-header-row">
+                <h1 className="page-title">Create {testType} Report</h1>
+                <button onClick={() => navigate('/lab/reports')} className="btn-back">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Back to Reports
                 </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Patient *</label>
+            <form onSubmit={handleSubmit} className="report-form">
+                <div className="form-grid">
+                    <div className="form-group">
+                        <label className="form-label">Patient *</label>
                         <select
-                            className="w-full border p-2 rounded"
+                            className="form-select"
                             value={formData.patientId}
                             onChange={e => setFormData({ ...formData, patientId: e.target.value })}
                             required
@@ -164,10 +178,10 @@ const CreateLabReport = () => {
                             ))}
                         </select>
                     </div>
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Doctor *</label>
+                    <div className="form-group">
+                        <label className="form-label">Doctor *</label>
                         <select
-                            className="w-full border p-2 rounded"
+                            className="form-select"
                             value={formData.doctorId}
                             onChange={e => setFormData({ ...formData, doctorId: e.target.value })}
                             required
@@ -180,33 +194,35 @@ const CreateLabReport = () => {
                     </div>
                 </div>
 
-                <div>
-                    <h3 className="font-bold text-lg mb-3">Test Results</h3>
-                    <div className="border rounded overflow-hidden">
-                        <table className="w-full text-sm">
-                            <thead className="bg-gray-50">
+                <div className="results-section">
+                    <h3 className="section-title">Test Results</h3>
+                    <div className="results-table-wrapper">
+                        <table className="results-table">
+                            <thead>
                                 <tr>
-                                    <th className="p-3 text-left">Parameter</th>
-                                    <th className="p-3 text-left">Value</th>
-                                    <th className="p-3 text-left">Unit</th>
-                                    <th className="p-3 text-left">Reference Range</th>
+                                    <th>Parameter</th>
+                                    <th>Value</th>
+                                    <th>Unit</th>
+                                    <th>Reference Range</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {formData.results.map((result, index) => (
-                                    <tr key={index} className="border-t">
-                                        <td className="p-3 font-medium">{result.fieldName}</td>
-                                        <td className="p-3">
+                                    <tr key={index}>
+                                        <td className="result-name">{result.fieldName}</td>
+                                        <td>
                                             <input
                                                 type="text"
-                                                className="w-full border p-1 rounded"
+                                                className="result-input"
                                                 value={result.value}
                                                 onChange={e => handleResultChange(index, e.target.value)}
                                                 required
                                             />
                                         </td>
-                                        <td className="p-3 text-gray-600">{result.unit}</td>
-                                        <td className="p-3 text-gray-600 text-xs">{result.referenceRange}</td>
+                                        <td className="result-unit">{result.unit}</td>
+                                        <td>
+                                            <span className="result-reference">{result.referenceRange}</span>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -214,28 +230,28 @@ const CreateLabReport = () => {
                     </div>
                 </div>
 
-                <div>
-                    <label className="block text-sm font-medium mb-1">Notes</label>
+                <div className="form-group">
+                    <label className="form-label">Notes</label>
                     <textarea
-                        className="w-full border p-2 rounded"
+                        className="form-textarea"
                         rows="4"
                         value={formData.notes}
                         onChange={e => setFormData({ ...formData, notes: e.target.value })}
-                        placeholder="Additional notes or observations..."
+                        placeholder="Additional notes, clinical observations, or remarks..."
                     />
                 </div>
 
-                <div className="flex justify-end gap-2">
+                <div className="form-actions">
                     <button
                         type="button"
                         onClick={() => navigate('/lab/reports')}
-                        className="px-4 py-2 border rounded hover:bg-gray-50"
+                        className="btn-cancel"
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
-                        className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 font-medium"
+                        className="btn-submit"
                     >
                         Create Report
                     </button>
