@@ -1,10 +1,26 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { fetchSystemProfile } from '../services/systemProfileApi';
 import './Sidebar.css';
 
 const Sidebar = () => {
     const { user } = useAuth();
+    const [systemName, setSystemName] = useState('Clinical System');
+
+    useEffect(() => {
+        loadSystemName();
+    }, []);
+
+    const loadSystemName = async () => {
+        try {
+            const profile = await fetchSystemProfile();
+            setSystemName(profile.systemName || 'Clinical System');
+        } catch (error) {
+            console.error('Failed to load system name:', error);
+            // Keep default if fetch fails
+        }
+    };
 
     const getLinks = (role) => {
         switch (role) {
@@ -13,7 +29,8 @@ const Sidebar = () => {
                     { to: '/admin', label: 'Dashboard' },
                     { to: '/admin/users', label: 'Manage Users' },
                     { to: '/admin/reports', label: 'System Reports' },
-                    { to: '/admin/settings', label: 'Settings' },
+                    { to: '/admin/system-profile', label: 'System Profile' },
+                    { to: '/admin/settings', label: 'Profile' },
                 ];
             case 'doctor':
                 return [
@@ -56,7 +73,7 @@ const Sidebar = () => {
     return (
         <aside className="sidebar">
             <div className="sidebar-header">
-                <h1 className="sidebar-title">Clinical System</h1>
+                <h1 className="sidebar-title">{systemName}</h1>
             </div>
             <nav className="sidebar-nav">
                 {links.map((link) => (

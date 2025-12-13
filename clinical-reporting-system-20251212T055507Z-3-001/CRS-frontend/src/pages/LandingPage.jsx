@@ -1,15 +1,45 @@
-import React from 'react';
+
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ContactSection from '../components/ContactSection';
+import { fetchSystemProfile } from '../services/systemProfileApi';
 import './LandingPage.css';
 
 const LandingPage = () => {
     const navigate = useNavigate();
+    const [systemName, setSystemName] = useState('CRS');
+
+    useEffect(() => {
+        loadSystemName();
+    }, []);
+
+    const loadSystemName = async () => {
+        try {
+            const profile = await fetchSystemProfile();
+            // Extract initials for logo
+            const name = profile.systemName || 'CRS';
+            const initials = name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 3);
+            setSystemName(initials || name.slice(0, 3).toUpperCase());
+        } catch (error) {
+            console.error('Failed to load system name:', error);
+            // Keep default 'CRS' if fetch fails
+        }
+    };
 
     return (
         <div className="landing-page">
             <header className="landing-header">
-                <div className="logo">CRS</div>
-                <button className="btn-login" onClick={() => navigate('/login')}>Login</button>
+                <div className="logo">{systemName}</div>
+                <div style={{ display: 'flex', gap: '1rem' }}>
+                    <button
+                        className="btn-outline"
+                        style={{ padding: '0.5rem 1rem' }}
+                        onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                    >
+                        Contact Us
+                    </button>
+                    <button className="btn-login" onClick={() => navigate('/login')}>Login</button>
+                </div>
             </header>
 
             <main className="hero-section">
@@ -41,11 +71,16 @@ const LandingPage = () => {
                 </div>
             </section>
 
+
+
+            <ContactSection />
+
             <footer className="landing-footer">
                 <p>&copy; {new Date().getFullYear()} Clinical Reporting System. All rights reserved.</p>
             </footer>
-        </div>
+        </div >
     );
 };
 
 export default LandingPage;
+

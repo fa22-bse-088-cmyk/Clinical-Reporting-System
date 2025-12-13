@@ -62,6 +62,8 @@ const PatientAppointments = () => {
 
             const existingAppointments = response.data;
             const selectedDate = new Date(formData.appointmentDate).toDateString();
+
+            // Get booked slots
             const bookedSlots = existingAppointments
                 .filter(appt => {
                     const apptDate = new Date(appt.appointmentDate).toDateString();
@@ -72,17 +74,36 @@ const PatientAppointments = () => {
                     return time.getHours() * 60 + time.getMinutes();
                 });
 
-            const slots = [];
-            for (let hour = 9; hour < 17; hour++) {
-                for (let minute = 0; minute < 60; minute += 10) {
-                    const totalMinutes = hour * 60 + minute;
-                    const isBooked = bookedSlots.includes(totalMinutes);
+            // Get selected doctor's schedule
+            const doctor = doctors.find(d => d._id === formData.doctorId);
+            const startStr = doctor?.startTime || '09:00';
+            const endStr = doctor?.endTime || '17:00';
 
-                    slots.push({
-                        time: `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
-                        available: !isBooked
-                    });
-                }
+            const [startH, startM] = startStr.split(':').map(Number);
+            const [endH, endM] = endStr.split(':').map(Number);
+
+            const startTotalMinutes = startH * 60 + startM;
+            const endTotalMinutes = endH * 60 + endM;
+
+            const slots = [];
+            // Generate 30-minute slots
+            for (let time = startTotalMinutes; time < endTotalMinutes; time += 30) {
+                const hour = Math.floor(time / 60);
+                const minute = time % 60;
+
+                // Check if slot falls within doctor's working hours (strict check)
+                if (time + 30 > endTotalMinutes) break;
+
+                const isBooked = bookedSlots.some(bookedTime => {
+                    // Check if booked time falls within this slot range (simple conflict check)
+                    // Assuming all appointments are 30 mins for now, or match start times
+                    return Math.abs(bookedTime - time) < 30;
+                });
+
+                slots.push({
+                    time: `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
+                    available: !isBooked
+                });
             }
 
             setAvailableSlots(slots);

@@ -33,6 +33,11 @@ const AdminSettings = () => {
         e.preventDefault();
         setMessage({ type: '', text: '' });
 
+        if (!user || (!user.id && !user._id)) {
+            setMessage({ type: 'error', text: 'User session invalid. Please login again.' });
+            return;
+        }
+
         if (formData.password && formData.password !== formData.confirmPassword) {
             setMessage({ type: 'error', text: 'Passwords do not match' });
             return;
@@ -40,6 +45,9 @@ const AdminSettings = () => {
 
         setLoading(true);
         try {
+            const userId = user.id || user._id;
+            console.log("Updating user:", userId);
+
             const payload = {
                 name: formData.name,
                 email: formData.email
@@ -48,14 +56,17 @@ const AdminSettings = () => {
                 payload.password = formData.password;
             }
 
-            const updated = await updateUser(user.id || user._id, payload);
+            const updated = await updateUser(userId, payload);
+            console.log("Update success:", updated);
+
             updateLocalUser(updated);
-            setMessage({ type: 'success', text: 'Profile updated successfully' });
+            setMessage({ type: 'success', text: 'Profile updated successfully!' });
+
             // Clear password fields on success
             setFormData(prev => ({ ...prev, password: '', confirmPassword: '' }));
         } catch (err) {
-            console.error(err);
-            setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to update profile' });
+            console.error("Profile update failed:", err);
+            setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to update profile. Please try again.' });
         } finally {
             setLoading(false);
         }

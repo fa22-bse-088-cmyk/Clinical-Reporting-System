@@ -1,8 +1,10 @@
+
 import React from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import Login from './components/auth/Login';
 import Register from './components/auth/Register';
+import ContactUs from './pages/ContactUs';
 import LandingPage from './pages/LandingPage';
 import Unauthorized from './pages/auth/UnauthorizedPage';
 import MainLayout from './layouts/MainLayout';
@@ -29,6 +31,7 @@ import PatientSettings from './pages/patient/PatientSettings';
 import ManageUsers from './admin/pages/ManageUsers';
 import SystemReports from './admin/pages/SystemReports';
 import AdminSettings from './admin/pages/AdminSettings';
+import SystemProfile from './admin/pages/SystemProfile';
 import PatientRegister from './receptionist/pages/PatientRegister';
 import AppointmentBooking from './receptionist/pages/AppointmentBooking';
 import LabRequestManager from './receptionist/pages/LabRequestManager';
@@ -79,6 +82,7 @@ function App() {
                   <Route index element={<AdminDashboard />} />
                   <Route path="users" element={<ManageUsers />} />
                   <Route path="reports" element={<SystemReports />} />
+                  <Route path="system-profile" element={<SystemProfile />} />
                   <Route path="settings" element={<AdminSettings />} />
                 </Routes>
               </MainLayout>

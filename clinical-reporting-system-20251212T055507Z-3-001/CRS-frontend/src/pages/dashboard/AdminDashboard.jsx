@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../config/api';
-
 import { fetchUsers } from '../../services/adminApi';
 import UserTable from '../../admin/components/UserTable';
+import './AdminDashboard.css';
 
 const AdminDashboard = () => {
     const [stats, setStats] = useState({ totalUsers: 0, activeDoctors: 0 });
@@ -25,38 +25,55 @@ const AdminDashboard = () => {
     }, []);
 
     return (
-        <div>
-            <div className="flex justify-between items-center mb-4">
-                <h1 className="text-2xl">Admin Dashboard</h1>
+        <div className="admin-dashboard">
+            <div className="dashboard-header">
+                <h1 className="dashboard-title">Admin Dashboard</h1>
             </div>
-            <div className="bg-blue-50 p-4 rounded-lg mb-6 border border-blue-100">
-                <p className="text-gray-700">
+
+            <div className="welcome-card">
+                <p className="welcome-text">
                     Welcome to the Clinical Reporting System (CRS). This platform provides a comprehensive solution for managing
                     patient records, laboratory reports, and staff operations efficiently, ensuring seamless communication
                     between doctors, lab technicians, and receptionists.
                 </p>
             </div>
-            <div className="grid grid-cols-4 gap-4 mb-8">
-                <div className="p-4 bg-white shadow rounded">
-                    <h3 className="text-gray text-sm">Total Users</h3>
-                    <p className="text-2xl mt-2">{stats.totalUsers}</p>
+
+            <div className="stats-grid">
+                <div className="stat-card users">
+                    <div className="stat-header">
+                        <span className="stat-icon">👥</span>
+                    </div>
+                    <h3 className="stat-label">Total Users</h3>
+                    <p className="stat-value">{stats.totalUsers}</p>
                 </div>
-                <div className="p-4 bg-white shadow rounded">
-                    <h3 className="text-gray text-sm">Active Doctors</h3>
-                    <p className="text-2xl mt-2">{stats.activeDoctors}</p>
+
+                <div className="stat-card doctors">
+                    <div className="stat-header">
+                        <span className="stat-icon">👨‍⚕️</span>
+                    </div>
+                    <h3 className="stat-label">Active Doctors</h3>
+                    <p className="stat-value">{stats.activeDoctors}</p>
                 </div>
-                <div className="p-4 bg-white shadow rounded">
-                    <h3 className="text-gray text-sm">Total Patients</h3>
-                    <p className="text-2xl mt-2">{stats.totalPatients || 0}</p>
+
+                <div className="stat-card patients">
+                    <div className="stat-header">
+                        <span className="stat-icon">🏥</span>
+                    </div>
+                    <h3 className="stat-label">Total Patients</h3>
+                    <p className="stat-value">{stats.totalPatients || 0}</p>
                 </div>
-                <div className="p-4 bg-white shadow rounded">
-                    <h3 className="text-gray text-sm">Reports Generated</h3>
-                    <p className="text-2xl mt-2">{stats.totalReports || 0}</p>
+
+                <div className="stat-card reports">
+                    <div className="stat-header">
+                        <span className="stat-icon">📊</span>
+                    </div>
+                    <h3 className="stat-label">Reports Generated</h3>
+                    <p className="stat-value">{stats.totalReports || 0}</p>
                 </div>
             </div>
 
-            <div className="bg-white shadow rounded p-4">
-                <h3 className="text-lg font-semibold mb-4">Recent Users</h3>
+            <div className="recent-users-section">
+                <h3 className="section-title">Recent Users</h3>
                 <UserTable users={users} showActions={false} />
             </div>
         </div>

@@ -156,8 +156,22 @@ const getLabTestById = async (req, res, next) => {
     const { id } = req.params;
 
     const labTest = await LabTest.findById(id)
-      .populate('patientId', 'name dateOfBirth gender bloodGroup')
-      .populate('doctorId', 'name specialization')
+      .populate({
+        path: 'patientId',
+        select: 'userId',
+        populate: {
+          path: 'userId',
+          select: 'name email'
+        }
+      })
+      .populate({
+        path: 'doctorId',
+        select: 'userId specialization',
+        populate: {
+          path: 'userId',
+          select: 'name email'
+        }
+      })
       .populate('labTechnicianId', 'name')
       .populate('verifiedBy', 'name');
 
@@ -173,7 +187,18 @@ const getLabTestById = async (req, res, next) => {
       return res.status(403).json({ message: 'Not authorized to view this test' });
     }
 
-    res.json(labTest);
+    // Transform the response to have user names at the top level
+    const response = labTest.toObject();
+    if (response.patientId?.userId) {
+      response.patientId.name = response.patientId.userId.name;
+      response.patientId.email = response.patientId.userId.email;
+    }
+    if (response.doctorId?.userId) {
+      response.doctorId.name = response.doctorId.userId.name;
+      response.doctorId.email = response.doctorId.userId.email;
+    }
+
+    res.json(response);
   } catch (err) {
     next(err);
   }

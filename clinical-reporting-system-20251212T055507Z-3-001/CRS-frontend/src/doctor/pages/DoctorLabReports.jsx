@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getLabTests, fetchDoctors } from '../../services/doctorApi';
+import { fetchSystemProfile } from '../../services/systemProfileApi';
 import { useAuth } from '../../context/AuthContext';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -11,11 +12,21 @@ const DoctorLabReports = () => {
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedReport, setSelectedReport] = useState(null);
+    const [systemProfile, setSystemProfile] = useState({
+        systemName: 'Clinical Reporting System',
+        phone: '+1 (555) 123-4567',
+        email: 'info@crs-health.com',
+        address: '123 Healthcare Ave, Medical District, NY 10001'
+    });
 
     useEffect(() => {
         const loadReports = async () => {
             if (!user) return;
             try {
+                // Load system profile
+                const profile = await fetchSystemProfile();
+                setSystemProfile(profile);
+
                 // Fetch doctors to find current profile
                 const doctors = await fetchDoctors();
                 const myProfile = doctors.find(d => d.userId?._id === user.id || d.userId?._id === user._id || d.userId === user.id);
@@ -41,11 +52,19 @@ const DoctorLabReports = () => {
     }, [user]);
 
     const handleExportPDF = async () => {
-        const input = document.getElementById('report-content');
-        if (!input) return;
+        const input = document.getElementById('pdf-template');
+        if (!input) {
+            alert('Report not ready for printing.');
+            return;
+        }
 
         try {
-            const canvas = await html2canvas(input, { scale: 2 });
+            const canvas = await html2canvas(input, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                backgroundColor: '#ffffff'
+            });
             const imgData = canvas.toDataURL('image/png');
             const pdf = new jsPDF('p', 'mm', 'a4');
             const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -189,9 +208,93 @@ const DoctorLabReports = () => {
                             <h3 className="text-xl font-bold mb-2">Select a Report</h3>
                             <p>Choose a report from the list to view full details.</p>
                         </div>
-                    )}
-                </div>
+                    )}               </div>
             </div>
+
+            {/* Hidden PDF Template */}
+            {selectedReport && (
+                <div id="pdf-template" style={{ position: 'absolute', left: '-9999px', width: '210mm', padding: '20mm', backgroundColor: '#ffffff' }}>
+                    <div style={{ fontFamily: 'Arial, sans-serif', color: '#333' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', borderBottom: '3px solid #2563eb', paddingBottom: '15px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ fontSize: '48px' }}>🏥</div>
+                                <div>
+                                    <h1 style={{ margin: 0, fontSize: '24px', color: '#2563eb', fontWeight: 'bold' }}>{systemProfile.systemName}</h1>
+                                    <p style={{ margin: '5px 0 0 0', fontSize: '12px', color: '#666' }}>{systemProfile.address}</p>
+                                    <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#666' }}>Tel: {systemProfile.phone} | {systemProfile.email}</p>
+                                </div>
+                            </div>
+                            <div style={{ textAlign: 'right' }}>
+                                <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#2563eb' }}>LAB REPORT</div>
+                            </div>
+                        </div>
+
+                        <div style={{ marginBottom: '25px', backgroundColor: '#f8fafc', padding: '15px', borderRadius: '8px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                <div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '3px' }}>PATIENT NAME</div>
+                                    <div style={{ fontSize: '14px', fontWeight: 'bold' }}>{selectedReport.patientId?.userId?.name || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '3px' }}>TEST NAME</div>
+                                    <div style={{ fontSize: '14px', fontWeight: 'bold' }}>{selectedReport.testName}</div>
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '3px' }}>DOCTOR</div>
+                                    <div style={{ fontSize: '14px', fontWeight: 'bold' }}>{selectedReport.doctorId?.userId?.name || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '3px' }}>TEST DATE</div>
+                                    <div style={{ fontSize: '14px', fontWeight: 'bold' }}>{new Date(selectedReport.testDate || selectedReport.createdAt).toLocaleDateString()}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style={{ marginBottom: '25px' }}>
+                            <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '15px', color: '#1e293b' }}>Test Results</h3>
+                            {selectedReport.results && selectedReport.results.length > 0 ? (
+                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                                    <thead>
+                                        <tr style={{ backgroundColor: '#f1f5f9', borderBottom: '2px solid #cbd5e1' }}>
+                                            <th style={{ padding: '12px', textAlign: 'left', fontWeight: 'bold' }}>Parameter</th>
+                                            <th style={{ padding: '12px', textAlign: 'left', fontWeight: 'bold' }}>Value</th>
+                                            <th style={{ padding: '12px', textAlign: 'left', fontWeight: 'bold' }}>Unit</th>
+                                            <th style={{ padding: '12px', textAlign: 'left', fontWeight: 'bold' }}>Reference Range</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {selectedReport.results.map((res, idx) => (
+                                            <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: res.isAbnormal ? '#fef2f2' : 'transparent' }}>
+                                                <td style={{ padding: '12px' }}>{res.fieldName}</td>
+                                                <td style={{ padding: '12px', fontWeight: res.isAbnormal ? 'bold' : 'normal', color: res.isAbnormal ? '#dc2626' : '#000' }}>
+                                                    {res.value}
+                                                </td>
+                                                <td style={{ padding: '12px' }}>{res.unit}</td>
+                                                <td style={{ padding: '12px' }}>{res.referenceRange}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            ) : (
+                                <p style={{ color: '#64748b', fontStyle: 'italic' }}>No quantitative results recorded.</p>
+                            )}
+                        </div>
+
+                        {selectedReport.notes && (
+                            <div style={{ marginBottom: '25px' }}>
+                                <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '10px', color: '#1e293b' }}>Comments</h3>
+                                <div style={{ backgroundColor: '#f8fafc', padding: '15px', borderRadius: '8px', fontSize: '13px', lineHeight: '1.6' }}>
+                                    {selectedReport.notes}
+                                </div>
+                            </div>
+                        )}
+
+                        <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #e2e8f0', fontSize: '11px', color: '#64748b', textAlign: 'center' }}>
+                            <p style={{ margin: 0 }}>This is a computer-generated report. Generated on {new Date().toLocaleString()}</p>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

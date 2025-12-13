@@ -111,9 +111,47 @@ const CreateLabReport = () => {
         setFormData(prev => ({ ...prev, results: initialResults, testName: testType }));
     };
 
+    // Function to check if value is abnormal based on reference range
+    const isValueAbnormal = (value, referenceRange) => {
+        if (!value || !referenceRange) return false;
+
+        const numValue = parseFloat(value);
+        if (isNaN(numValue)) return false;
+
+        // Handle different reference range formats
+        // Format: "min-max" (e.g., "70-100")
+        const rangeMatch = referenceRange.match(/(\d+\.?\d*)\s*-\s*(\d+\.?\d*)/);
+        if (rangeMatch) {
+            const min = parseFloat(rangeMatch[1]);
+            const max = parseFloat(rangeMatch[2]);
+            return numValue < min || numValue > max;
+        }
+
+        // Format: "<value" (e.g., "<200")
+        const lessThanMatch = referenceRange.match(/<\s*(\d+\.?\d*)/);
+        if (lessThanMatch) {
+            const maxValue = parseFloat(lessThanMatch[1]);
+            return numValue >= maxValue;
+        }
+
+        // Format: ">value" (e.g., ">40")
+        const greaterThanMatch = referenceRange.match(/>\s*(\d+\.?\d*)/);
+        if (greaterThanMatch) {
+            const minValue = parseFloat(greaterThanMatch[1]);
+            return numValue <= minValue;
+        }
+
+        return false;
+    };
+
     const handleResultChange = (index, value) => {
         const newResults = [...formData.results];
         newResults[index].value = value;
+
+        // Auto-detect if value is abnormal
+        const referenceRange = newResults[index].referenceRange;
+        newResults[index].isAbnormal = isValueAbnormal(value, referenceRange);
+
         setFormData({ ...formData, results: newResults });
     };
 

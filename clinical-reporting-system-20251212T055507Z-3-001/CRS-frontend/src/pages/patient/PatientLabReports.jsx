@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { fetchMyLabReports } from '../../services/patientApi';
 import { fetchPatients } from '../../services/doctorApi';
+import { fetchSystemProfile } from '../../services/systemProfileApi';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
@@ -12,11 +13,22 @@ const PatientLabReports = () => {
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedReport, setSelectedReport] = useState(null);
+    const [systemProfile, setSystemProfile] = useState({
+        systemName: 'Clinical Reporting System',
+        phone: '+1 (555) 123-4567',
+        email: 'info@crs-health.com',
+        address: '123 Healthcare Ave, Medical District, NY 10001'
+    });
 
     useEffect(() => {
         const loadData = async () => {
             if (!user) return;
             try {
+                // Load system profile
+                const profile = await fetchSystemProfile();
+                setSystemProfile(profile);
+
+                // Load lab reports
                 const allPatients = await fetchPatients();
                 const myProfile = allPatients.find(p => p.userId?._id === user.id || p.userId?._id === user._id || p.userId === user.id);
 
@@ -37,23 +49,33 @@ const PatientLabReports = () => {
     }, [user]);
 
     const handleExportPDF = async () => {
-        const input = document.getElementById('report-detail-content');
-        if (!input) return;
+        const input = document.getElementById('print-template');
+        if (!input) {
+            alert("Report not ready for printing.");
+            return;
+        }
 
         try {
-            const canvas = await html2canvas(input, { scale: 2, useCORS: true });
+            const canvas = await html2canvas(input, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                windowWidth: 800 // Simulate 800px width for the canvas capture
+            });
             const imgData = canvas.toDataURL('image/png');
             const pdf = new jsPDF('p', 'mm', 'a4');
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
             pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-            pdf.save(`My_Lab_Report_${selectedReport?.testName || 'Report'}.pdf`);
+            pdf.save(`CRS_Lab_Report_${selectedReport?.testName || 'Premium'}.pdf`);
         } catch (error) {
             console.error("Failed to generate PDF", error);
             alert("Failed to export PDF");
         }
     };
+
+
 
     return (
         <div className="patient-reports-page">
@@ -165,6 +187,86 @@ const PatientLabReports = () => {
                         </div>
                     )}
                 </div>
+            </div>
+
+            {/* Hidden Print Template */}
+            <div style={{ position: 'fixed', top: 0, left: '-2000px', zIndex: -100 }}>
+                {selectedReport && (
+                    <div id="print-template" className="print-template">
+                        <div className="print-header">
+                            <div className="print-logo">🏥</div>
+                            <div className="print-org-info">
+                                <h1 className="print-org-name">{systemProfile.systemName}</h1>
+                                <p>{systemProfile.address}</p>
+                                <p>Tel: {systemProfile.phone} | {systemProfile.email}</p>
+                            </div>
+                            <div className="print-report-tag">LAB REPORT</div>
+                        </div>
+
+                        <div className="print-meta-grid">
+                            <div className="print-meta-col">
+                                <label>Patient Name</label>
+                                <div>{user?.name || 'Guest Patient'}</div>
+                                <label>Patient ID</label>
+                                <div>{user?.id || user?._id || 'N/A'}</div>
+                            </div>
+                            <div className="print-meta-col">
+                                <label>Referred By</label>
+                                <div>Dr. {selectedReport.doctorName || selectedReport.doctorId?.userId?.name || selectedReport.doctorId?.name || 'Unknown'}</div>
+                                <label>Report Date</label>
+                                <div>{new Date(selectedReport.testDate || selectedReport.createdAt).toLocaleString()}</div>
+                            </div>
+                            <div className="print-meta-col">
+                                <label>Lab Specimen ID</label>
+                                <div>{selectedReport._id?.substring(0, 8).toUpperCase()}</div>
+                                <label>Test Type</label>
+                                <div>{selectedReport.testName}</div>
+                            </div>
+                        </div>
+
+                        <div className="print-body">
+                            <h2 className="print-section-title">Test Results</h2>
+                            <table className="print-table">
+                                <thead>
+                                    <tr>
+                                        <th>Investigation</th>
+                                        <th>Result</th>
+                                        <th>Unit</th>
+                                        <th>Reference Range</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {selectedReport.results?.map((res, idx) => (
+                                        <tr key={idx}>
+                                            <td>{res.fieldName}</td>
+                                            <td style={{ fontWeight: res.isAbnormal ? 'bold' : 'normal', color: res.isAbnormal ? '#dc2626' : 'inherit' }}>
+                                                {res.value} {res.isAbnormal ? '(!)' : ''}
+                                            </td>
+                                            <td>{res.unit}</td>
+                                            <td>{res.referenceRange}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+
+                            <div className="print-comments text-left">
+                                <h3 className="print-section-title">Pathologist's Impressions</h3>
+                                <p className="print-notes">
+                                    {selectedReport.notes || 'No specific comments.'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="print-footer">
+                            <div className="print-signature">
+                                <div className="signature-line"></div>
+                                <p>Authorized Signatory</p>
+                            </div>
+                            <p className="print-disclaimer">This is an electronically generated report. Signatures are valid digitally.</p>
+                            <p className="print-page-num">Page 1 of 1</p>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

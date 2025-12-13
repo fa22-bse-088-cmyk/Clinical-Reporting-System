@@ -27,6 +27,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const backupRoutes = require('./routes/backupRoutes');
 const prescriptionRoutes = require('./routes/prescriptionRoutes');
 const systemRoutes = require('./routes/systemRoutes');
+const systemProfileRoutes = require('./routes/systemProfileRoutes');
 
 const app = express();
 connectDB();
@@ -72,6 +73,8 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/backups', backupRoutes);
 app.use('/api/prescriptions', prescriptionRoutes);
 app.use('/api/system', systemRoutes);
+app.use('/api/contact', require('./routes/contactRoutes'));
+app.use('/api/system-profile', systemProfileRoutes);
 
 app.get('/api/health', (req, res) => res.json({ ok: true, ts: new Date() }));
 
